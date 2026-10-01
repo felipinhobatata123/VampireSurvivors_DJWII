@@ -58,4 +58,9 @@ public class Personagem : MonoBehaviour
 
         PodeAtacar = true;
     }
+
+    public void ReceberDano(int dano)
+    {
+        PontosDeVida = PontosDeVida - dano;
+    }
 }
