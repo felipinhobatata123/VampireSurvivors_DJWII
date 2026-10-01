@@ -35,17 +35,26 @@ public class GameManager : MonoBehaviour
         Vector2 direcao = Random.insideUnitCircle.normalized;
 
         if (direcao == Vector2.zero)
+        {
             direcao = Vector2.right;
+        }
 
-        Vector2 posicaoSpawn = (Vector2)player.position + direcao * distanciaSpawn;
+        Vector2 posicaoSpawn =
+            (Vector2)player.position + direcao * distanciaSpawn;
 
-        Instantiate(inimigoPrefab, posicaoSpawn, Quaternion.identity);
+        Instantiate(
+            inimigoPrefab,
+            posicaoSpawn,
+            Quaternion.identity
+        );
     }
 
     public void PlayerMorreu()
     {
         CancelInvoke(nameof(SpawnInimigo));
 
-        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        SceneManager.LoadScene(
+            SceneManager.GetActiveScene().buildIndex
+        );
     }
 }

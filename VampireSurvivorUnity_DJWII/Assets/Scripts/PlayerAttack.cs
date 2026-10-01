@@ -1,4 +1,5 @@
 using UnityEngine;
+using System.Collections;
 
 public class PlayerAttack : MonoBehaviour
 {
@@ -14,7 +15,7 @@ public class PlayerAttack : MonoBehaviour
     {
         tempoAtaque -= Time.deltaTime;
 
-        if (tempoAtaque <= 0)
+        if (tempoAtaque <= 0f)
         {
             Atacar();
             tempoAtaque = intervaloAtaque;
@@ -30,7 +31,10 @@ public class PlayerAttack : MonoBehaviour
 
         foreach (GameObject inimigo in inimigos)
         {
-            float distancia = Vector2.Distance(transform.position, inimigo.transform.position);
+            float distancia = Vector2.Distance(
+                transform.position,
+                inimigo.transform.position
+            );
 
             if (distancia < menorDistancia)
             {
@@ -51,22 +55,31 @@ public class PlayerAttack : MonoBehaviour
         StartCoroutine(MoverTiro(tiro, alvo));
     }
 
-    private System.Collections.IEnumerator MoverTiro(GameObject tiro, GameObject alvo)
+    private IEnumerator MoverTiro(GameObject tiro, GameObject alvo)
     {
         while (tiro != null && alvo != null)
         {
-            Vector2 direcao = (alvo.transform.position - tiro.transform.position).normalized;
+            Vector2 direcao =
+                (alvo.transform.position - tiro.transform.position).normalized;
 
-            tiro.transform.position += (Vector3)direcao * velocidadeTiro * Time.deltaTime;
+            tiro.transform.position +=
+                (Vector3)direcao * velocidadeTiro * Time.deltaTime;
 
-            if (Vector2.Distance(tiro.transform.position, alvo.transform.position) < 0.3f)
+            if (Vector2.Distance(
+                tiro.transform.position,
+                alvo.transform.position
+            ) < 0.3f)
             {
-                Damageable damageable = alvo.GetComponent<Damageable>();
+                Damageable damageable =
+                    alvo.GetComponent<Damageable>();
 
                 if (damageable != null)
+                {
                     damageable.ReceberDano(dano);
+                }
 
                 Destroy(tiro);
+
                 yield break;
             }
 
@@ -74,9 +87,8 @@ public class PlayerAttack : MonoBehaviour
         }
 
         if (tiro != null)
+        {
             Destroy(tiro);
+        }
     }
 }
-
-
-//O código precisa que os inimigos tenham a tag Enemy e q o prefab do tiro tenha um collider2d com is trigger

@@ -4,8 +4,6 @@ public class Enemy : MonoBehaviour
 {
     [SerializeField] private float velocidade = 2f;
 
-    [SerializeField]private int PontosDeVida;
-
     private Transform player;
 
     private void Start()
@@ -13,7 +11,9 @@ public class Enemy : MonoBehaviour
         GameObject playerObject = GameObject.FindGameObjectWithTag("Player");
 
         if (playerObject != null)
+        {
             player = playerObject.transform;
+        }
     }
 
     private void Update()
@@ -25,12 +25,4 @@ public class Enemy : MonoBehaviour
 
         transform.position += (Vector3)direcao * velocidade * Time.deltaTime;
     }
-
-    public void ReceberDano(int Dano)
-    {
-        PontosDeVida = PontosDeVida - Dano;
-    }
 }
-
-
-//Inimigo

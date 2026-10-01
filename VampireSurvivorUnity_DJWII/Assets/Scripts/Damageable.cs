@@ -1,5 +1,3 @@
-//Código de vida/dano
-
 using UnityEngine;
 
 public class Damageable : MonoBehaviour
@@ -28,7 +26,10 @@ public class Damageable : MonoBehaviour
     {
         if (CompareTag("Player"))
         {
-            GameManager.Instance.PlayerMorreu();
+            if (GameManager.Instance != null)
+            {
+                GameManager.Instance.PlayerMorreu();
+            }
         }
         else
         {
