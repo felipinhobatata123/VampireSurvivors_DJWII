@@ -8,6 +8,7 @@ public class Personagem : MonoBehaviour
     public Vector2 Direcao;
 
     private Rigidbody2D rb;
+    public int Experience = 0;
 
     private void Start()
     {
@@ -29,5 +30,9 @@ public class Personagem : MonoBehaviour
         {
             Direcao = Vector2.zero;
         }
+    }
+    public void GanharXP(int ExperienceGain)
+    {
+        Experience += ExperienceGain;
     }
 }
