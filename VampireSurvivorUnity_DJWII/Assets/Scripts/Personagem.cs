@@ -4,6 +4,7 @@ using UnityEngine.InputSystem;
 public class Personagem : MonoBehaviour
 {
     [SerializeField] private float velocidade = 5f;
+    [SerializeField] private GameObject Item;
 
     public Vector2 Direcao;
 
@@ -34,5 +35,10 @@ public class Personagem : MonoBehaviour
     public void GanharXP(int ExperienceGain)
     {
         Experience += ExperienceGain;
+    }
+
+    public void ReceberItem(GameObject Item)
+    {
+        this.Item = Item;
     }
 }

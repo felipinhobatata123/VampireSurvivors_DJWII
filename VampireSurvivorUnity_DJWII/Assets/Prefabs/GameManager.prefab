@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4798000534568362999}
   - component: {fileID: 8582245960951370512}
+  - component: {fileID: 1296869119156554809}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -48,3 +49,16 @@ MonoBehaviour:
   player: {fileID: 0}
   intervaloSpawn: 2
   distanciaSpawn: 10
+--- !u!114 &1296869119156554809
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 146447074840938359}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ab1f09f3814bdbc43a22e4c38305f9eb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  Player: {fileID: 1431904838936265081, guid: 757f555f7cf788c42bb82fc06fe2ecc2, type: 3}

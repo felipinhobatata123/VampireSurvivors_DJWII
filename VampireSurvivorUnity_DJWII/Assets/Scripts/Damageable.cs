@@ -8,6 +8,8 @@ public class Damageable : MonoBehaviour
     public int ExperienceGain = 0;
     Personagem Player;
 
+    private float numero;
+
     private void Awake()
     {
         vidaAtual = vidaMaxima;
@@ -36,8 +38,22 @@ public class Damageable : MonoBehaviour
         }
         else
         {
+            numero = Random.Range(1,10);
+            Debug.Log(numero);
+            if(numero > 1)
+            {
+                Instantiate(GameObject.Find("Bau"), this.transform.position, this.transform.rotation);
+                Destroy(gameObject);
+                Player.GanharXP(ExperienceGain);
+            }
             Destroy(gameObject);
             Player.GanharXP(ExperienceGain);
+            
         }
+    }
+
+    void Update()
+    {
+        Debug.Log(vidaAtual);
     }
 }
