@@ -131,6 +131,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   vidaMaxima: 100
+  orbePrefab: {fileID: 8886254555721555184, guid: bffaf6813e5b83e4089a3092cbefb973, type: 3}
+  bauPrefab: {fileID: 513383373112482983, guid: e68be2bafa9b7c04e9594dceb1f0dcea, type: 3}
+  ExperienceGain: 0
 --- !u!50 &4944295655487991523
 Rigidbody2D:
   serializedVersion: 5

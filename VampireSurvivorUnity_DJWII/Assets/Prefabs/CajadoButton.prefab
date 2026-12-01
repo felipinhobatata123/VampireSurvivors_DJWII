@@ -93,7 +93,7 @@ GameObject:
   - component: {fileID: 1183228570424233026}
   - component: {fileID: 7137359186257266219}
   m_Layer: 5
-  m_Name: Item2
+  m_Name: CajadoButton
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

@@ -95,7 +95,7 @@ GameObject:
   - component: {fileID: 9057385661062263698}
   - component: {fileID: 5725080985483852868}
   m_Layer: 5
-  m_Name: Item1
+  m_Name: EspadaButton
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

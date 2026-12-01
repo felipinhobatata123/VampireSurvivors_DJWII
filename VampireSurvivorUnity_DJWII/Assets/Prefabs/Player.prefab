@@ -16,6 +16,9 @@ GameObject:
   - component: {fileID: 1431904838936265081}
   - component: {fileID: 6193234678395028286}
   - component: {fileID: 1317003984675296605}
+  - component: {fileID: 1127226503851517501}
+  - component: {fileID: 6765966809698025019}
+  - component: {fileID: 3293406704139695017}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -299,6 +302,7 @@ MonoBehaviour:
   velocidade: 5
   Item: {fileID: 0}
   texto: {fileID: 3438140332564285525, guid: c005c714a2be73a439d7b5fa1491bef1, type: 3}
+  sistemaArmas: {fileID: 0}
   Dinheiro: 0
   Direcao: {x: 0, y: 0}
   Experience: 0
@@ -332,4 +336,65 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   vidaMaxima: 100
+  orbePrefab: {fileID: 0}
+  bauPrefab: {fileID: 0}
   ExperienceGain: 0
+--- !u!114 &1127226503851517501
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 926695939534474001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 473757ca6bd912944b373073c8fbdaf9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  espada: {fileID: 0}
+  cajadoTrovao: {fileID: 0}
+--- !u!114 &6765966809698025019
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 926695939534474001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 91d0b044749124e42ac81fadfd921cc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  intervaloAtaque: 1
+  dano: 35
+  alcance: 3
+  aberturaCone: 100
+  duracaoVisual: 0.15
+  corVisual: {r: 0.3, g: 0.8, b: 1, a: 0.35}
+  materialCone: {fileID: 0}
+  camadaOrdenacao: Default
+  ordemOrdenacao: 10
+--- !u!114 &3293406704139695017
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 926695939534474001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4b6aa2b1cfd5d2a469706750b6f1582d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  intervaloAtaque: 2.5
+  alcance: 8
+  dano: 30
+  raiosPorAtaque: 2
+  alturaRaio: 3.5
+  dispersaoRaio: 0.55
+  duracaoVisual: 0.18
+  larguraRaio: 0.14
+  corRaio: {r: 0.65, g: 0.85, b: 1, a: 1}
+  materialRaio: {fileID: 0}
+  camadaOrdenacao: Default
+  ordemOrdenacao: 20
