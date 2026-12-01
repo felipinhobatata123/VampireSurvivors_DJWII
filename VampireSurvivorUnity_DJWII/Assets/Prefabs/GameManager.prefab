@@ -46,7 +46,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   inimigoPrefab: {fileID: 5986166693887554315, guid: 32fad245e7dc2ef4d864761dedb8fbfb, type: 3}
-  player: {fileID: 0}
+  player: {fileID: 8138451515125769666, guid: 757f555f7cf788c42bb82fc06fe2ecc2, type: 3}
   intervaloSpawn: 2
   distanciaSpawn: 10
 --- !u!114 &1296869119156554809

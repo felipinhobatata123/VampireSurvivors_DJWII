@@ -10,8 +10,11 @@ public class Damageable : MonoBehaviour
 
     private float numero;
 
+    //private GameObject Orbe;
+
     private void Awake()
     {
+        //Orbe = GameObject.Find("Orbe");
         vidaAtual = vidaMaxima;
         Player = this.GetComponent<Personagem>();
     }
@@ -38,9 +41,10 @@ public class Damageable : MonoBehaviour
         }
         else
         {
-            numero = Random.Range(1,10);
-            Debug.Log(numero);
-            if(numero > 1)
+            Instantiate(GameObject.Find("Orbe"), this.transform.position, this.transform.rotation);;
+            numero = Random.Range(1,20);
+            //Debug.Log(numero);
+            if(numero > 15)
             {
                 Instantiate(GameObject.Find("Bau"), this.transform.position, this.transform.rotation);
                 Destroy(gameObject);

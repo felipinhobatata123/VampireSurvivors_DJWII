@@ -1,10 +1,15 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
 public class Personagem : MonoBehaviour
 {
     [SerializeField] private float velocidade = 5f;
     [SerializeField] private GameObject Item;
+
+    [SerializeField]private Text texto;
+
+    public float Dinheiro;
 
     public Vector2 Direcao;
 
@@ -19,6 +24,9 @@ public class Personagem : MonoBehaviour
     private void Update()
     {
         rb.linearVelocity = Direcao * velocidade;
+        texto.text = $"Dinheiro Atual: {Dinheiro}";
+        //Debug.Log(Dinheiro);
+        //Debug.Log(Experience);
     }
 
     public void Andar(InputAction.CallbackContext context)
@@ -35,6 +43,11 @@ public class Personagem : MonoBehaviour
     public void GanharXP(int ExperienceGain)
     {
         Experience += ExperienceGain;
+    }
+
+    public void GanharDinheiro(float Dinheiro)
+    {
+        this.Dinheiro = this.Dinheiro + Dinheiro;
     }
 
     public void ReceberItem(GameObject Item)

@@ -297,7 +297,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   velocidade: 5
+  Item: {fileID: 0}
+  texto: {fileID: 3438140332564285525, guid: c005c714a2be73a439d7b5fa1491bef1, type: 3}
+  Dinheiro: 0
   Direcao: {x: 0, y: 0}
+  Experience: 0
 --- !u!114 &6193234678395028286
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -328,3 +332,4 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   vidaMaxima: 100
+  ExperienceGain: 0

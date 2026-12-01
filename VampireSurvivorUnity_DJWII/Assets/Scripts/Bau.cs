@@ -1,5 +1,5 @@
 using UnityEngine;
-
+using System.Collections;
 public class Bau : MonoBehaviour
 {
     private float Numero;
@@ -9,7 +9,10 @@ public class Bau : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        
+        if(this.transform.position.x <= 30000)
+        {
+            StartCoroutine(Destruir());
+        }
     }
 
     // Update is called once per frame
@@ -34,5 +37,11 @@ public class Bau : MonoBehaviour
                 Destroy(this.gameObject);
             }
         }
+    }
+
+    IEnumerator Destruir()
+    {
+        yield return new WaitForSeconds(30f);
+        Destroy(this.gameObject);
     }
 }
