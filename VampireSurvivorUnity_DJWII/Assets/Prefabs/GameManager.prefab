@@ -9,8 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4798000534568362999}
-  - component: {fileID: 8582245960951370512}
-  - component: {fileID: 1296869119156554809}
+  - component: {fileID: 3924166570147667772}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -33,7 +32,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &8582245960951370512
+--- !u!114 &3924166570147667772
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -46,19 +45,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   inimigoPrefab: {fileID: 5986166693887554315, guid: 32fad245e7dc2ef4d864761dedb8fbfb, type: 3}
-  player: {fileID: 8138451515125769666, guid: 757f555f7cf788c42bb82fc06fe2ecc2, type: 3}
-  intervaloSpawn: 2
+  inimigoMedioPrefab: {fileID: 5986166693887554315, guid: 8e31947d2e0fe4c48a2fa4d8716b5958, type: 3}
+  inimigoFortePrefab: {fileID: 5986166693887554315, guid: ada2ef0c7d822bd4c9870c40df272c32, type: 3}
+  chanceComum: 70
+  chanceMedio: 25
+  chanceForte: 5
+  player: {fileID: 0}
   distanciaSpawn: 10
---- !u!114 &1296869119156554809
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 146447074840938359}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ab1f09f3814bdbc43a22e4c38305f9eb, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  Player: {fileID: 1431904838936265081, guid: 757f555f7cf788c42bb82fc06fe2ecc2, type: 3}
+  intervaloSpawnInicial: 10
+  intervaloSpawnMinimo: 1
+  tempoParaAtingirIntervaloMinimo: 300

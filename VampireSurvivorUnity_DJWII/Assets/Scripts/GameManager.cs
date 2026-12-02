@@ -6,19 +6,30 @@ public class GameManager : MonoBehaviour
     public static GameManager Instance { get; private set; }
 
     [Header("Prefabs dos Inimigos")]
+
     [SerializeField] private GameObject inimigoPrefab;
     [SerializeField] private GameObject inimigoMedioPrefab;
     [SerializeField] private GameObject inimigoFortePrefab;
 
     [Header("Prob. de Spawn")]
+
     [SerializeField] private float chanceComum = 70f;
     [SerializeField] private float chanceMedio = 25f;
     [SerializeField] private float chanceForte = 5f;
 
-    [SerializeField] private Transform player;
+    [Header("Configuração do Jogador")]
 
-    [SerializeField] private float intervaloSpawn = 2f;
+    [SerializeField] private Transform player;
     [SerializeField] private float distanciaSpawn = 10f;
+
+    [Header("Progressão do Spawn")]
+
+    [SerializeField] private float intervaloSpawnInicial = 10f;
+    [SerializeField] private float intervaloSpawnMinimo = 1f;
+    [SerializeField] private float tempoParaAtingirIntervaloMinimo = 300f;
+
+    private float tempoDecorrido;
+    private float tempoDesdeUltimoSpawn;
 
     private void Awake()
     {
@@ -34,9 +45,29 @@ public class GameManager : MonoBehaviour
         AudioListener.pause = false;
     }
 
-    private void Start()
+    private void Update()
     {
-        InvokeRepeating(nameof(SpawnInimigo), 1f, intervaloSpawn);
+        if (player == null || Time.timeScale <= 0f)
+            return;
+
+        tempoDecorrido += Time.deltaTime;
+        tempoDesdeUltimoSpawn += Time.deltaTime;
+
+        float progresso = Mathf.Clamp01(
+            tempoDecorrido / Mathf.Max(0.01f, tempoParaAtingirIntervaloMinimo)
+        );
+
+        float intervaloAtual = Mathf.Lerp(
+            intervaloSpawnInicial,
+            intervaloSpawnMinimo,
+            progresso
+        );
+
+        if (tempoDesdeUltimoSpawn >= intervaloAtual)
+        {
+            SpawnInimigo();
+            tempoDesdeUltimoSpawn = 0f;
+        }
     }
 
     private void SpawnInimigo()
@@ -46,7 +77,7 @@ public class GameManager : MonoBehaviour
 
         GameObject prefabEscolhido = EscolherInimigo();
 
-        if(prefabEscolhido == null)
+        if (prefabEscolhido == null)
             return;
 
         Vector2 direcao = Random.insideUnitCircle.normalized;
@@ -70,42 +101,48 @@ public class GameManager : MonoBehaviour
     {
         float pesoTotal = 0f;
 
-        if(inimigoPrefab != null)
+        if (inimigoPrefab != null)
             pesoTotal += chanceComum;
-        if(inimigoMedioPrefab != null)
+
+        if (inimigoMedioPrefab != null)
             pesoTotal += chanceMedio;
-        if(inimigoFortePrefab != nukll)
+
+        if (inimigoFortePrefab != null)
             pesoTotal += chanceForte;
 
-        if(pesoTotal <= 0f;)
+        if (pesoTotal <= 0f)
             return null;
 
-        float sorteio = UnityEngine.Random.Range(0f, pesoTotal);
+        float sorteio = Random.Range(0f, pesoTotal);
 
-        if(inimigoPrefab != null)
+        if (inimigoPrefab != null)
         {
             sorteio -= chanceComum;
 
-            if(sorteio<0f)
+            if (sorteio < 0f)
             {
                 return inimigoPrefab;
             }
         }
-        if(inimigoMedioPrefab != null)
+
+        if (inimigoMedioPrefab != null)
         {
             sorteio -= chanceMedio;
-            if(sorteio <0f)
+
+            if (sorteio < 0f)
             {
                 return inimigoMedioPrefab;
             }
         }
-        return inimigoFortePrefab;
+
+        if (inimigoFortePrefab != null)
+            return inimigoFortePrefab;
+
+        return null;
     }
 
     public void PlayerMorreu()
     {
-        CancelInvoke(nameof(SpawnInimigo));
-
         Time.timeScale = 1f;
         AudioListener.pause = false;
 

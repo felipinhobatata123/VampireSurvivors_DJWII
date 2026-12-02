@@ -300,9 +300,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   velocidade: 5
-  Item: {fileID: 0}
   texto: {fileID: 3438140332564285525, guid: c005c714a2be73a439d7b5fa1491bef1, type: 3}
-  sistemaArmas: {fileID: 0}
+  textoXP: {fileID: 0}
+  textoNivel: {fileID: 0}
+  xpInicialProximoNivel: 100
+  aumentoXPPorNivel: 50
+  levelUpUI: {fileID: 0}
   Dinheiro: 0
   Direcao: {x: 0, y: 0}
   Experience: 0
@@ -321,8 +324,11 @@ MonoBehaviour:
   projetilPrefab: {fileID: 5614989776375627409, guid: cb811f35ae745234cb186bdc0f35a261, type: 3}
   intervaloAtaque: 1
   velocidadeTiro: 8
-  dano: 25
+  dano: 10
   alcance: 10
+  reducaoCooldownPorNivelPar: 0.1
+  aumentoDanoPorNivelImpar: 0.2
+  cooldownMinimo: 0.1
 --- !u!114 &1317003984675296605
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -337,7 +343,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   vidaMaxima: 100
   orbePrefab: {fileID: 0}
-  bauPrefab: {fileID: 0}
   ExperienceGain: 0
 --- !u!114 &1127226503851517501
 MonoBehaviour:
@@ -351,6 +356,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 473757ca6bd912944b373073c8fbdaf9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  attack: {fileID: 0}
   espada: {fileID: 0}
   cajadoTrovao: {fileID: 0}
 --- !u!114 &6765966809698025019
@@ -366,9 +372,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   intervaloAtaque: 1
-  dano: 35
+  dano: 8
   alcance: 3
   aberturaCone: 100
+  reducaoCooldownPorNivelPar: 0.1
+  aumentoAlcancePorNivelImpar: 0.2
+  cooldownMinimo: 0.05
   duracaoVisual: 0.15
   corVisual: {r: 0.3, g: 0.8, b: 1, a: 0.35}
   materialCone: {fileID: 0}
@@ -388,8 +397,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   intervaloAtaque: 2.5
   alcance: 8
-  dano: 30
+  dano: 25
   raiosPorAtaque: 2
+  reducaoCooldownPorNivelPar: 0.1
+  aumentoDanoPorNivelImpar: 0.2
+  cooldownMinimo: 0.1
   alturaRaio: 3.5
   dispersaoRaio: 0.55
   duracaoVisual: 0.18
