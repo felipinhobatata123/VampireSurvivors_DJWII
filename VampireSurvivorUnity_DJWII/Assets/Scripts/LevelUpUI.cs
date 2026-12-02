@@ -18,18 +18,29 @@ public class LevelUpUI : MonoBehaviour
     [Header("Painel")]
     [SerializeField] private GameObject painelEscolha;
 
-    [Header("Botões")]
+    [Header("Botões de melhoria")]
     [SerializeField] private Button[] botoes = new Button[3];
+
+    [Header("Botão da roleta")]
+    [SerializeField] private Button botaoRoletar;
+    [SerializeField] private TMP_Text textoCustoRoleta;
+
+    [Header("Configuração da roleta")]
+    [SerializeField] private int custoRoleta = 100;
 
     [Header("Itens disponíveis")]
     [SerializeField] private List<ItemDisponivel> itensDisponiveis =
         new List<ItemDisponivel>();
 
-    [Header("Sistema de armas")]
+    [Header("Referências")]
     [SerializeField] private SistemaArmas sistemaArmas;
+    [SerializeField] private Personagem player;
 
     private ItemDisponivel[] opcoesAtuais;
+    private ItemDisponivel[] opcoesIniciais;
+
     private UnityAction[] callbacks;
+    private UnityAction callbackRoleta;
 
     private int escolhasPendentes;
 
@@ -49,10 +60,16 @@ public class LevelUpUI : MonoBehaviour
         if (sistemaArmas == null)
             sistemaArmas = FindFirstObjectByType<SistemaArmas>();
 
+        if (player == null)
+            player = FindFirstObjectByType<Personagem>();
+
         opcoesAtuais = new ItemDisponivel[botoes.Length];
         callbacks = new UnityAction[botoes.Length];
 
         ConfigurarBotoes();
+
+        if (textoCustoRoleta != null)
+            textoCustoRoleta.text = $"ROLETAR\n${custoRoleta}";
     }
 
     private void ConfigurarBotoes()
@@ -71,6 +88,12 @@ public class LevelUpUI : MonoBehaviour
 
             botoes[i].onClick.AddListener(callbacks[i]);
         }
+
+        if (botaoRoletar != null)
+        {
+            callbackRoleta = Roletar;
+            botaoRoletar.onClick.AddListener(callbackRoleta);
+        }
     }
 
     private void OnDestroy()
@@ -80,6 +103,9 @@ public class LevelUpUI : MonoBehaviour
             if (botoes[i] != null && callbacks[i] != null)
                 botoes[i].onClick.RemoveListener(callbacks[i]);
         }
+
+        if (botaoRoletar != null && callbackRoleta != null)
+            botaoRoletar.onClick.RemoveListener(callbackRoleta);
 
         if (painelAberto)
         {
@@ -94,7 +120,6 @@ public class LevelUpUI : MonoBehaviour
             return;
 
         escolhaInicialSolicitada = true;
-
         SolicitarEscolha();
     }
 
@@ -120,10 +145,12 @@ public class LevelUpUI : MonoBehaviour
         AudioListener.pause = true;
 
         painelAberto = true;
-
         painelEscolha.SetActive(true);
 
+        opcoesIniciais = null;
+
         MostrarOpcoes();
+        AtualizarBotaoRoleta();
     }
 
     private List<ItemDisponivel> ObterItensUnicos()
@@ -143,11 +170,24 @@ public class LevelUpUI : MonoBehaviour
                 continue;
 
             tiposEncontrados.Add(item.tipo);
-
             resultado.Add(item);
         }
 
         return resultado;
+    }
+
+    private void Embaralhar(List<ItemDisponivel> lista)
+    {
+        for (int i = 0; i < lista.Count; i++)
+        {
+            int indiceAleatorio =
+                UnityEngine.Random.Range(i, lista.Count);
+
+            ItemDisponivel temporario = lista[i];
+
+            lista[i] = lista[indiceAleatorio];
+            lista[indiceAleatorio] = temporario;
+        }
     }
 
     private void MostrarOpcoes()
@@ -159,27 +199,12 @@ public class LevelUpUI : MonoBehaviour
             Debug.LogError("Nenhum item disponível para escolha.");
 
             escolhasPendentes = 0;
-
             FecharPainel();
 
             return;
         }
 
-        // Embaralha os itens para o sorteio.
-
-        for (int i = 0; i < disponiveis.Count; i++)
-        {
-            int indiceAleatorio = UnityEngine.Random.Range(
-                i,
-                disponiveis.Count
-            );
-
-            ItemDisponivel temporario = disponiveis[i];
-
-            disponiveis[i] = disponiveis[indiceAleatorio];
-
-            disponiveis[indiceAleatorio] = temporario;
-        }
+        Embaralhar(disponiveis);
 
         int quantidade = Mathf.Min(
             botoes.Length,
@@ -201,25 +226,187 @@ public class LevelUpUI : MonoBehaviour
                 continue;
             }
 
-            ItemDisponivel item = disponiveis[i];
-
-            opcoesAtuais[i] = item;
+            opcoesAtuais[i] = disponiveis[i];
 
             TMP_Text textoBotao =
                 botoes[i].GetComponentInChildren<TMP_Text>(true);
 
             if (textoBotao != null)
-            {
-                textoBotao.text = ObterTextoOpcao(item);
-            }
-            else
-            {
-                Debug.LogWarning(
-                    "Botão sem texto TextMeshPro: " +
-                    botoes[i].name
-                );
-            }
+                textoBotao.text = ObterTextoOpcao(opcoesAtuais[i]);
         }
+
+        // Salva a combinação original deste level up.
+        if (opcoesIniciais == null)
+        {
+            opcoesIniciais =
+                new ItemDisponivel[opcoesAtuais.Length];
+
+            Array.Copy(
+                opcoesAtuais,
+                opcoesIniciais,
+                opcoesAtuais.Length
+            );
+        }
+    }
+
+    private void Roletar()
+    {
+        if (!painelAberto)
+            return;
+
+        if (player == null)
+        {
+            Debug.LogError("Personagem não encontrado.");
+            return;
+        }
+
+        if (player.Dinheiro < custoRoleta)
+        {
+            Debug.Log("Dinheiro insuficiente para roletar.");
+            return;
+        }
+
+        // Cobra pela tentativa.
+        player.Dinheiro -= custoRoleta;
+
+        float resultado = UnityEngine.Random.Range(0f, 100f);
+
+        if (resultado < 20f)
+        {
+            // 20%: falha.
+            Debug.Log("A roleta falhou! As opções continuam iguais.");
+        }
+        else if (resultado < 25f)
+        {
+            // 5%: jackpot.
+            GanharItensIniciais();
+
+            Debug.Log("JACKPOT! Você ganhou as três melhorias!");
+            return;
+        }
+        else
+        {
+            // 75%: nova combinação.
+            SortearNovasOpcoes();
+
+            Debug.Log("A roleta trocou suas opções!");
+        }
+
+        AtualizarBotaoRoleta();
+    }
+
+    private void SortearNovasOpcoes()
+    {
+        List<ItemDisponivel> disponiveis = ObterItensUnicos();
+
+        if (disponiveis.Count <= botoes.Length)
+        {
+            Debug.LogWarning(
+                "Não existem itens suficientes para trocar a combinação."
+            );
+            return;
+        }
+
+        List<ItemDisponivel> novasOpcoes =
+            new List<ItemDisponivel>();
+
+        do
+        {
+            Embaralhar(disponiveis);
+
+            novasOpcoes.Clear();
+
+            for (int i = 0; i < botoes.Length; i++)
+                novasOpcoes.Add(disponiveis[i]);
+
+        } while (MesmaCombinacao(novasOpcoes));
+
+        for (int i = 0; i < botoes.Length; i++)
+            opcoesAtuais[i] = novasOpcoes[i];
+
+        AtualizarTextosBotoes();
+    }
+
+    private bool MesmaCombinacao(List<ItemDisponivel> novasOpcoes)
+    {
+        if (opcoesAtuais == null)
+            return false;
+
+        for (int i = 0; i < novasOpcoes.Count; i++)
+        {
+            bool encontrou = false;
+
+            for (int j = 0; j < opcoesAtuais.Length; j++)
+            {
+                if (opcoesAtuais[j] != null &&
+                    novasOpcoes[i].tipo == opcoesAtuais[j].tipo)
+                {
+                    encontrou = true;
+                    break;
+                }
+            }
+
+            if (!encontrou)
+                return false;
+        }
+
+        return novasOpcoes.Count == opcoesAtuais.Length;
+    }
+
+    private void GanharItensIniciais()
+    {
+        if (opcoesIniciais == null || sistemaArmas == null)
+            return;
+
+        foreach (ItemDisponivel item in opcoesIniciais)
+        {
+            if (item != null)
+                sistemaArmas.Equipar(item.tipo);
+        }
+
+        // O jackpot consome a escolha inteira.
+        escolhasPendentes--;
+
+        if (escolhasPendentes > 0)
+        {
+            opcoesIniciais = null;
+
+            MostrarOpcoes();
+            AtualizarBotaoRoleta();
+        }
+        else
+        {
+            FecharPainel();
+        }
+    }
+
+    private void AtualizarTextosBotoes()
+    {
+        for (int i = 0; i < botoes.Length; i++)
+        {
+            if (botoes[i] == null || opcoesAtuais[i] == null)
+                continue;
+
+            TMP_Text textoBotao =
+                botoes[i].GetComponentInChildren<TMP_Text>(true);
+
+            if (textoBotao != null)
+                textoBotao.text = ObterTextoOpcao(opcoesAtuais[i]);
+        }
+    }
+
+    private void AtualizarBotaoRoleta()
+    {
+        if (botaoRoletar == null)
+            return;
+
+        bool temDinheiro =
+            player != null && player.Dinheiro >= custoRoleta;
+
+        botaoRoletar.interactable = temDinheiro;
+
+        if (textoCustoRoleta != null)
+            textoCustoRoleta.text = $"ROLETAR\n${custoRoleta}";
     }
 
     private void Escolher(int indice)
@@ -250,7 +437,10 @@ public class LevelUpUI : MonoBehaviour
 
         if (escolhasPendentes > 0)
         {
+            opcoesIniciais = null;
+
             MostrarOpcoes();
+            AtualizarBotaoRoleta();
         }
         else
         {
@@ -260,9 +450,11 @@ public class LevelUpUI : MonoBehaviour
 
     private void FecharPainel()
     {
-        painelEscolha.SetActive(false);
+        if (painelEscolha != null)
+            painelEscolha.SetActive(false);
 
         painelAberto = false;
+        opcoesIniciais = null;
 
         Time.timeScale = escalaAnterior;
         AudioListener.pause = audioAnterior;
