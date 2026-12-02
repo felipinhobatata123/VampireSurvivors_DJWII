@@ -3,6 +3,8 @@ using UnityEngine;
 public class Damageable : MonoBehaviour
 {
     [SerializeField] private float vidaMaxima = 100f;
+    public float VidaAtual => vidaAtual;
+    public float VidaMaxima => vidaMaxima;
 
     [Header("Experiência")]
 

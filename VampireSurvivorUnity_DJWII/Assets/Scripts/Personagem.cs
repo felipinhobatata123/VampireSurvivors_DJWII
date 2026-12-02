@@ -1,4 +1,3 @@
-
 using UnityEngine;
 using UnityEngine.InputSystem;
 using TMPro;
@@ -14,6 +13,7 @@ public class Personagem : MonoBehaviour
     [SerializeField] private TMP_Text texto;
     [SerializeField] private TMP_Text textoXP;
     [SerializeField] private TMP_Text textoNivel;
+    [SerializeField] private TMP_Text textoVida;
 
     [Header("Progressão")]
 
@@ -32,6 +32,7 @@ public class Personagem : MonoBehaviour
     public int XPParaProximoNivel { get; private set; }
 
     private Rigidbody2D rb;
+    private Damageable damageable;
 
     private void Awake()
     {
@@ -39,15 +40,19 @@ public class Personagem : MonoBehaviour
 
         if (levelUpUI == null)
             levelUpUI = FindFirstObjectByType<LevelUpUI>();
+
+        damageable = GetComponent<Damageable>();
     }
 
     private void Start()
     {
         rb = GetComponent<Rigidbody2D>();
 
+        if (damageable == null)
+            Debug.LogError("Damageable não encontrado no jogador.");
+
         AtualizarHUD();
 
-        // O jogador começa escolhendo sua primeira arma.
         if (levelUpUI != null)
         {
             levelUpUI.IniciarEscolhaInicial();
@@ -132,5 +137,11 @@ public class Personagem : MonoBehaviour
 
         if (textoNivel != null)
             textoNivel.text = $"Nível: {Nivel}";
+
+        if (textoVida != null && damageable != null)
+        {
+            textoVida.text =
+                $"Vida: {damageable.VidaAtual:0}/{damageable.VidaMaxima:0}";
+        }
     }
 }
