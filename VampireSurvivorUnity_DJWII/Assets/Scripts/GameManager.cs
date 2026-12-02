@@ -5,7 +5,16 @@ public class GameManager : MonoBehaviour
 {
     public static GameManager Instance { get; private set; }
 
+    [Header("Prefabs dos Inimigos")]
     [SerializeField] private GameObject inimigoPrefab;
+    [SerializeField] private GameObject inimigoMedioPrefab;
+    [SerializeField] private GameObject inimigoFortePrefab;
+
+    [Header("Prob. de Spawn")]
+    [SerializeField] private float chanceComum = 70f;
+    [SerializeField] private float chanceMedio = 25f;
+    [SerializeField] private float chanceForte = 5f;
+
     [SerializeField] private Transform player;
 
     [SerializeField] private float intervaloSpawn = 2f;
@@ -32,7 +41,12 @@ public class GameManager : MonoBehaviour
 
     private void SpawnInimigo()
     {
-        if (player == null || inimigoPrefab == null)
+        if (player == null)
+            return;
+
+        GameObject prefabEscolhido = EscolherInimigo();
+
+        if(prefabEscolhido == null)
             return;
 
         Vector2 direcao = Random.insideUnitCircle.normalized;
@@ -46,10 +60,46 @@ public class GameManager : MonoBehaviour
             (Vector2)player.position + direcao * distanciaSpawn;
 
         Instantiate(
-            inimigoPrefab,
+            prefabEscolhido,
             posicaoSpawn,
             Quaternion.identity
         );
+    }
+
+    private GameObject EscolherInimigo()
+    {
+        float pesoTotal = 0f;
+
+        if(inimigoPrefab != null)
+            pesoTotal += chanceComum;
+        if(inimigoMedioPrefab != null)
+            pesoTotal += chanceMedio;
+        if(inimigoFortePrefab != nukll)
+            pesoTotal += chanceForte;
+
+        if(pesoTotal <= 0f;)
+            return null;
+
+        float sorteio = UnityEngine.Random.Range(0f, pesoTotal);
+
+        if(inimigoPrefab != null)
+        {
+            sorteio -= chanceComum;
+
+            if(sorteio<0f)
+            {
+                return inimigoPrefab;
+            }
+        }
+        if(inimigoMedioPrefab != null)
+        {
+            sorteio -= chanceMedio;
+            if(sorteio <0f)
+            {
+                return inimigoMedioPrefab;
+            }
+        }
+        return inimigoFortePrefab;
     }
 
     public void PlayerMorreu()
