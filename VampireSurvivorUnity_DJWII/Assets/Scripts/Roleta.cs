@@ -3,32 +3,23 @@ using System.Collections;
 
 public class Roleta : MonoBehaviour
 {
-    private float Numero;
-
-    private float Ganho;
-    [SerializeField]private Personagem player;
-    [SerializeField]private Transform Jogador;
+    [SerializeField] private Personagem player;
 
     private bool PodeGirar = true;
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-        
-    }
 
     public void Cobrar()
     {
-        if(player.Dinheiro >= 100 && PodeGirar == true)
+        if (player == null)
+            return;
+
+        if (player.Dinheiro >= 100 && PodeGirar)
         {
             PodeGirar = false;
-           player.Dinheiro = player.Dinheiro - 100;
-           Debug.Log("GIROU");
+
+            player.Dinheiro -= 100;
+
+            Debug.Log("GIROU");
+
             StartCoroutine(Girar());
         }
         else
@@ -37,29 +28,25 @@ public class Roleta : MonoBehaviour
         }
     }
 
-
-    IEnumerator Girar()
+    private IEnumerator Girar()
     {
-        Numero = Random.Range(1, 20);
-        
-        Ganho = Random.Range(1250, 3000);
-        
-        yield return new WaitForSeconds(5f);
-        
-        if(Numero >= 0 && Numero <= 5)
-        {
-            player.Dinheiro = player.Dinheiro + Ganho;
-        }
+        int numero = Random.Range(1, 20);
 
-        if(Numero > 5 && Numero <= 8)
+        float ganho = Random.Range(1250f, 3000f);
+
+        yield return new WaitForSeconds(5f);
+
+        if (numero <= 5)
         {
-            Instantiate(GameObject.Find("Bau"), Jogador.position, Jogador.rotation);
+            player.GanharDinheiro(ganho);
+
+            Debug.Log("Você ganhou dinheiro: " + ganho);
         }
-        
-        if(Numero > 8)
+        else
         {
             player.Dinheiro = 0;
-            Debug.Log($"Dinheiro do Player: {player.Dinheiro}");
+
+            Debug.Log("Você perdeu todo o seu dinheiro.");
         }
 
         PodeGirar = true;

@@ -4,33 +4,19 @@ public class Damageable : MonoBehaviour
 {
     [SerializeField] private float vidaMaxima = 100f;
 
-    [Header("Itens derrubados")]
+    [Header("Experiência")]
+
     [SerializeField] private GameObject orbePrefab;
-    [SerializeField] private GameObject bauPrefab;
+
+    [Min(0)]
+    public int ExperienceGain = 25;
 
     private float vidaAtual;
-
-    private Personagem player;
     private bool morreu;
-
-    public int ExperienceGain = 0;
 
     private void Awake()
     {
         vidaAtual = vidaMaxima;
-
-        player = GetComponent<Personagem>();
-
-        if (player == null)
-            EncontrarJogador();
-    }
-
-    private void EncontrarJogador()
-    {
-        GameObject jogador = GameObject.FindGameObjectWithTag("Player");
-
-        if (jogador != null)
-            player = jogador.GetComponent<Personagem>();
     }
 
     public void ReceberDano(float dano)
@@ -55,47 +41,34 @@ public class Damageable : MonoBehaviour
         if (CompareTag("Player"))
         {
             if (GameManager.Instance != null)
-            {
                 GameManager.Instance.PlayerMorreu();
-            }
 
             return;
         }
 
-        GameObject prefabOrbe = orbePrefab != null
-            ? orbePrefab
-            : GameObject.Find("Orbe");
-
-        GameObject prefabBau = bauPrefab != null
-            ? bauPrefab
-            : GameObject.Find("Bau");
-
-        if (prefabOrbe != null)
+        // Cria o orbe de experiência.
+        if (orbePrefab != null)
         {
-            Instantiate(
-                prefabOrbe,
+            GameObject instanciaOrbe = Instantiate(
+                orbePrefab,
                 transform.position,
                 transform.rotation
             );
+
+            Orbe orbe = instanciaOrbe.GetComponent<Orbe>();
+
+            if (orbe != null)
+            {
+                orbe.ConfigurarXP(ExperienceGain);
+            }
+            else
+            {
+                Debug.LogError("O prefab do orbe não possui o script Orbe.");
+            }
         }
-
-        int numero = Random.Range(1, 20);
-
-        if (numero > 15 && prefabBau != null)
+        else
         {
-            Instantiate(
-                prefabBau,
-                transform.position,
-                transform.rotation
-            );
-        }
-
-        if (player == null)
-            EncontrarJogador();
-
-        if (player != null)
-        {
-            player.GanharXP(ExperienceGain);
+            Debug.LogWarning("Prefab do orbe não configurado em " + gameObject.name);
         }
 
         Destroy(gameObject);

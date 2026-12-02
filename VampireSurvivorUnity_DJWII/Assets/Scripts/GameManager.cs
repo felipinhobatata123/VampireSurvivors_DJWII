@@ -20,6 +20,9 @@ public class GameManager : MonoBehaviour
         }
 
         Instance = this;
+
+        Time.timeScale = 1f;
+        AudioListener.pause = false;
     }
 
     private void Start()
@@ -52,6 +55,9 @@ public class GameManager : MonoBehaviour
     public void PlayerMorreu()
     {
         CancelInvoke(nameof(SpawnInimigo));
+
+        Time.timeScale = 1f;
+        AudioListener.pause = false;
 
         SceneManager.LoadScene(
             SceneManager.GetActiveScene().buildIndex

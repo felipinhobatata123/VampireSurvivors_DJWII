@@ -1,40 +1,74 @@
+
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.UI;
+using TMPro;
 
 public class Personagem : MonoBehaviour
 {
-    [SerializeField] private float velocidade = 5f;
-    [SerializeField] private GameObject Item;
-    [SerializeField] private Text texto;
+    [Header("Movimentação")]
 
-    [SerializeField] private SistemaArmas sistemaArmas;
+    [SerializeField] private float velocidade = 5f;
+
+    [Header("Interface")]
+
+    [SerializeField] private TMP_Text texto;
+    [SerializeField] private TMP_Text textoXP;
+    [SerializeField] private TMP_Text textoNivel;
+
+    [Header("Progressão")]
+
+    [SerializeField] private int xpInicialProximoNivel = 100;
+    [SerializeField] private int aumentoXPPorNivel = 50;
+
+    [SerializeField] private LevelUpUI levelUpUI;
 
     public float Dinheiro;
     public Vector2 Direcao;
 
-    private Rigidbody2D rb;
-
     public int Experience = 0;
+
+    public int Nivel { get; private set; } = 1;
+
+    public int XPParaProximoNivel { get; private set; }
+
+    private Rigidbody2D rb;
 
     private void Awake()
     {
-        if (sistemaArmas == null)
-            sistemaArmas = GetComponent<SistemaArmas>();
+        XPParaProximoNivel = Mathf.Max(1, xpInicialProximoNivel);
+
+        if (levelUpUI == null)
+            levelUpUI = FindFirstObjectByType<LevelUpUI>();
     }
 
     private void Start()
     {
         rb = GetComponent<Rigidbody2D>();
+
+        AtualizarHUD();
+
+        // O jogador começa escolhendo sua primeira arma.
+        if (levelUpUI != null)
+        {
+            levelUpUI.IniciarEscolhaInicial();
+        }
+        else
+        {
+            Debug.LogError("LevelUpUI não encontrado na cena.");
+        }
     }
 
     private void Update()
     {
         if (rb != null)
-            rb.linearVelocity = Direcao * velocidade;
+        {
+            if (Time.timeScale > 0f)
+                rb.linearVelocity = Direcao * velocidade;
+            else
+                rb.linearVelocity = Vector2.zero;
+        }
 
-        if (texto != null)
-            texto.text = $"Dinheiro Atual: {Dinheiro}";
+        AtualizarHUD();
     }
 
     public void Andar(InputAction.CallbackContext context)
@@ -49,37 +83,54 @@ public class Personagem : MonoBehaviour
         }
     }
 
-    public void GanharXP(int ExperienceGain)
+    public void GanharXP(int quantidade)
     {
-        Experience += ExperienceGain;
-    }
-
-    public void GanharDinheiro(float Dinheiro)
-    {
-        this.Dinheiro = this.Dinheiro + Dinheiro;
-    }
-
-    public void ReceberItem(GameObject Item)
-    {
-        this.Item = Item;
-
-        if (Item == null)
+        if (quantidade <= 0)
             return;
 
-        ItemArma itemArma = Item.GetComponent<ItemArma>();
+        Experience += quantidade;
 
-        if (itemArma == null)
-            return;
-
-        if (sistemaArmas == null)
-            sistemaArmas = GetComponent<SistemaArmas>();
-
-        if (sistemaArmas == null)
+        while (Experience >= XPParaProximoNivel)
         {
-            Debug.LogError("SistemaArmas não encontrado no jogador.");
-            return;
+            Experience -= XPParaProximoNivel;
+
+            Nivel++;
+
+            XPParaProximoNivel += Mathf.Max(
+                0,
+                aumentoXPPorNivel
+            );
+
+            if (levelUpUI == null)
+                levelUpUI = FindFirstObjectByType<LevelUpUI>();
+
+            if (levelUpUI != null)
+            {
+                levelUpUI.SolicitarEscolha();
+            }
+            else
+            {
+                Debug.LogError("LevelUpUI não encontrado na cena.");
+            }
         }
 
-        sistemaArmas.Equipar(itemArma.Tipo);
+        AtualizarHUD();
+    }
+
+    public void GanharDinheiro(float quantidade)
+    {
+        Dinheiro += quantidade;
+    }
+
+    private void AtualizarHUD()
+    {
+        if (texto != null)
+            texto.text = $"Dinheiro Atual: {Dinheiro}";
+
+        if (textoXP != null)
+            textoXP.text = $"XP: {Experience}/{XPParaProximoNivel}";
+
+        if (textoNivel != null)
+            textoNivel.text = $"Nível: {Nivel}";
     }
 }

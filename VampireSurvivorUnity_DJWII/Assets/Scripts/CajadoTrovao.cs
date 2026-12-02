@@ -46,9 +46,8 @@ public class CajadoTrovao : MonoBehaviour
 
     private void Update()
     {
-        if (!armaAtiva)
-            return;
-
+        if (!armaAtiva || Time.timeScale <= 0f)
+        return;
         tempoProximoAtaque -= Time.deltaTime;
 
         if (tempoProximoAtaque <= 0f)
@@ -90,8 +89,6 @@ public class CajadoTrovao : MonoBehaviour
 
         if (alvos.Count == 0)
             return;
-
-        // Não pode atingir mais inimigos do que existem disponíveis.
         int quantidade = Mathf.Min(
             Mathf.Max(1, raiosPorAtaque),
             alvos.Count
@@ -99,12 +96,9 @@ public class CajadoTrovao : MonoBehaviour
 
         for (int i = 0; i < quantidade; i++)
         {
-            // Seleciona um inimigo aleatório.
             int indice = Random.Range(0, alvos.Count);
 
             GameObject alvo = alvos[indice];
-
-            // Remove o alvo para impedir que seja selecionado novamente.
             alvos.RemoveAt(indice);
 
             if (alvo == null)
@@ -189,8 +183,6 @@ public class CajadoTrovao : MonoBehaviour
             posicaoAlvo.y,
             posicaoZ
         );
-
-        // Cria os pontos intermediários em zigue-zague.
         for (int i = 0; i < linha.positionCount; i++)
         {
             float porcentagem =

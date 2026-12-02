@@ -1,28 +1,30 @@
 using UnityEngine;
-using System.Collections;
+
 public class Orbe : MonoBehaviour
 {
-    [SerializeField]private Personagem PersonagemAtual;
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    [Header("Recompensas")]
+
+    [SerializeField] private int valorXP = 25;
+    [SerializeField] private float dinheiroGanho = 100f;
+
+    public void ConfigurarXP(int valor)
     {
-        
+        valorXP = Mathf.Max(0, valor);
     }
 
     private void OnTriggerEnter2D(Collider2D collider)
     {
-        if(collider.transform.CompareTag("Player"))
-        {
-            PersonagemAtual = collider.transform.GetComponent<Personagem>();
-            PersonagemAtual.GanharXP(100);
-            PersonagemAtual.GanharDinheiro(100);
-            Destroy(this.gameObject);
-        }
-    }
+        Personagem personagem = collider.GetComponent<Personagem>();
 
-    // Update is called once per frame
-    void Update()
-    {
-        
+        if (personagem == null)
+            personagem = collider.GetComponentInParent<Personagem>();
+
+        if (personagem == null)
+            return;
+
+        personagem.GanharXP(valorXP);
+        personagem.GanharDinheiro(dinheiroGanho);
+
+        Destroy(gameObject);
     }
 }

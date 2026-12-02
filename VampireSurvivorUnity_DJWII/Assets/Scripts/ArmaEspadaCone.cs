@@ -48,8 +48,8 @@ public class ArmaEspadaCone : MonoBehaviour
 
     private void Update()
     {
-        if (!armaAtiva)
-            return;
+        if (!armaAtiva || Time.timeScale <= 0f)
+        return;
 
         AtualizarVisual();
 
