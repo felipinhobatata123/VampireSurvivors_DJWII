@@ -11,8 +11,30 @@ public class PlayerAttack : MonoBehaviour
     [SerializeField] private float dano = 25f;
     [SerializeField] private float alcance = 10f;
 
+    [Header("Progressão da arma")]
+
+    [SerializeField, Range(0f, 0.9f)]
+    private float reducaoCooldownPorNivelPar = 0.10f;
+
+    [SerializeField, Min(0f)]
+    private float aumentoDanoPorNivelImpar = 0.20f;
+
+    [SerializeField, Min(0.01f)]
+    private float cooldownMinimo = 0.1f;
+
     private float tempoAtaque;
+    private float intervaloAtaqueAtual;
+    private float danoAtual;
+
+    private int nivel;
     private bool armaAtiva;
+
+    public int Nivel => nivel;
+
+    private void Awake()
+    {
+        AtualizarAtributos();
+    }
 
     public void Ativar()
     {
@@ -21,6 +43,47 @@ public class PlayerAttack : MonoBehaviour
 
         armaAtiva = true;
         tempoAtaque = 0.1f;
+    }
+
+    public void MelhorarNivel()
+    {
+        nivel++;
+
+        AtualizarAtributos();
+
+        if (!armaAtiva)
+        {
+            Ativar();
+        }
+        else
+        {
+            tempoAtaque = Mathf.Min(
+                tempoAtaque,
+                intervaloAtaqueAtual
+            );
+        }
+    }
+
+    private void AtualizarAtributos()
+    {
+        int melhoriasCooldown = nivel / 2;
+
+        int melhoriasDano = Mathf.Max(
+            0,
+            (nivel - 1) / 2
+        );
+
+        float multiplicadorCooldown =
+            1f - melhoriasCooldown * reducaoCooldownPorNivelPar;
+
+        intervaloAtaqueAtual = Mathf.Max(
+            cooldownMinimo,
+            intervaloAtaque * Mathf.Max(0.1f, multiplicadorCooldown)
+        );
+
+        danoAtual = dano * (
+            1f + melhoriasDano * aumentoDanoPorNivelImpar
+        );
     }
 
     private void Update()
@@ -33,7 +96,11 @@ public class PlayerAttack : MonoBehaviour
         if (tempoAtaque <= 0f)
         {
             Atacar();
-            tempoAtaque = Mathf.Max(0.05f, intervaloAtaque);
+
+            tempoAtaque = Mathf.Max(
+                0.05f,
+                intervaloAtaqueAtual
+            );
         }
     }
 
@@ -41,7 +108,10 @@ public class PlayerAttack : MonoBehaviour
     {
         if (projetilPrefab == null)
         {
-            Debug.LogError("Prefab do projétil não configurado no PlayerAttack.");
+            Debug.LogError(
+                "Prefab do projétil não configurado no PlayerAttack."
+            );
+
             return;
         }
 
@@ -77,14 +147,17 @@ public class PlayerAttack : MonoBehaviour
             Quaternion.identity
         );
 
-        StartCoroutine(MoverTiro(tiro, alvo));
+        StartCoroutine(MoverTiro(tiro, alvo, danoAtual));
     }
 
-    private IEnumerator MoverTiro(GameObject tiro, GameObject alvo)
+    private IEnumerator MoverTiro(
+        GameObject tiro,
+        GameObject alvo,
+        float danoDisparo
+    )
     {
         while (tiro != null && alvo != null)
         {
-            // Impede que o projétil continue funcionando durante a pausa.
             if (Time.timeScale <= 0f)
             {
                 yield return null;
@@ -108,10 +181,11 @@ public class PlayerAttack : MonoBehaviour
                     alvo.GetComponent<Damageable>();
 
                 if (damageable == null)
-                    damageable = alvo.GetComponentInParent<Damageable>();
+                    damageable =
+                        alvo.GetComponentInParent<Damageable>();
 
                 if (damageable != null)
-                    damageable.ReceberDano(dano);
+                    damageable.ReceberDano(danoDisparo);
 
                 Destroy(tiro);
                 yield break;

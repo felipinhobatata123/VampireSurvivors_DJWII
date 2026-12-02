@@ -12,9 +12,21 @@ public class ArmaEspadaCone : MonoBehaviour
     [Range(1f, 360f)]
     [SerializeField] private float aberturaCone = 100f;
 
+    [Header("Progressão da arma")]
+
+    [SerializeField, Range(0f, 0.9f)]
+    private float reducaoCooldownPorNivelPar = 0.10f;
+
+    [SerializeField, Min(0f)]
+    private float aumentoAlcancePorNivelImpar = 0.20f;
+
+    [SerializeField, Min(0.01f)]
+    private float cooldownMinimo = 0.05f;
+
     [Header("Efeito visual")]
 
     [SerializeField] private float duracaoVisual = 0.15f;
+
     [SerializeField] private Color corVisual =
         new Color(0.3f, 0.8f, 1f, 0.35f);
 
@@ -24,16 +36,24 @@ public class ArmaEspadaCone : MonoBehaviour
 
     private bool armaAtiva;
 
+    private int nivel;
+
     private float tempoProximoAtaque;
     private float tempoVisual;
+
+    private float intervaloAtaqueAtual;
+    private float alcanceAtual;
 
     private Transform visualCone;
     private MeshRenderer visualRenderer;
     private Mesh meshVisual;
     private Material materialInstancia;
 
+    public int Nivel => nivel;
+
     private void Awake()
     {
+        AtualizarAtributos();
         CriarVisual();
     }
 
@@ -46,10 +66,53 @@ public class ArmaEspadaCone : MonoBehaviour
         tempoProximoAtaque = 0.05f;
     }
 
+    public void MelhorarNivel()
+    {
+        nivel++;
+
+        AtualizarAtributos();
+
+        if (!armaAtiva)
+        {
+            Ativar();
+        }
+        else
+        {
+            tempoProximoAtaque = Mathf.Min(
+                tempoProximoAtaque,
+                intervaloAtaqueAtual
+            );
+        }
+    }
+
+    private void AtualizarAtributos()
+    {
+        int melhoriasCooldown = nivel / 2;
+
+        int melhoriasAlcance = Mathf.Max(
+            0,
+            (nivel - 1) / 2
+        );
+
+        float multiplicadorCooldown =
+            1f - melhoriasCooldown * reducaoCooldownPorNivelPar;
+
+        intervaloAtaqueAtual = Mathf.Max(
+            cooldownMinimo,
+            intervaloAtaque * Mathf.Max(0.1f, multiplicadorCooldown)
+        );
+
+        alcanceAtual = alcance * (
+            1f + melhoriasAlcance * aumentoAlcancePorNivelImpar
+        );
+
+        AtualizarMeshVisual();
+    }
+
     private void Update()
     {
         if (!armaAtiva || Time.timeScale <= 0f)
-        return;
+            return;
 
         AtualizarVisual();
 
@@ -71,7 +134,6 @@ public class ArmaEspadaCone : MonoBehaviour
 
         Vector2 centro = transform.position;
 
-        // Procura o inimigo mais próximo dentro do alcance.
         foreach (GameObject inimigo in inimigos)
         {
             if (inimigo == null)
@@ -82,7 +144,8 @@ public class ArmaEspadaCone : MonoBehaviour
                 inimigo.transform.position
             );
 
-            if (distancia <= alcance && distancia < menorDistancia)
+            if (distancia <= alcanceAtual &&
+                distancia < menorDistancia)
             {
                 menorDistancia = distancia;
                 alvo = inimigo;
@@ -95,7 +158,6 @@ public class ArmaEspadaCone : MonoBehaviour
             return;
         }
 
-        // Define para onde o cone vai apontar.
         Vector2 direcao = (
             (Vector2)alvo.transform.position - centro
         ).normalized;
@@ -105,7 +167,6 @@ public class ArmaEspadaCone : MonoBehaviour
 
         MostrarCone(direcao);
 
-        // Atinge todos os inimigos dentro do cone.
         foreach (GameObject inimigo in inimigos)
         {
             if (inimigo == null)
@@ -116,10 +177,9 @@ public class ArmaEspadaCone : MonoBehaviour
 
             float distancia = direcaoInimigo.magnitude;
 
-            if (distancia > alcance)
+            if (distancia > alcanceAtual)
                 continue;
 
-            // Um inimigo exatamente no centro também recebe dano.
             if (distancia > 0.001f)
             {
                 float angulo = Vector2.Angle(
@@ -135,15 +195,17 @@ public class ArmaEspadaCone : MonoBehaviour
                 inimigo.GetComponent<Damageable>();
 
             if (damageable == null)
-                damageable = inimigo.GetComponentInParent<Damageable>();
+                damageable =
+                    inimigo.GetComponentInParent<Damageable>();
 
             if (damageable != null)
-            {
                 damageable.ReceberDano(dano);
-            }
         }
 
-        tempoProximoAtaque = Mathf.Max(0.05f, intervaloAtaque);
+        tempoProximoAtaque = Mathf.Max(
+            0.05f,
+            intervaloAtaqueAtual
+        );
     }
 
     private void MostrarCone(Vector2 direcao)
@@ -174,24 +236,24 @@ public class ArmaEspadaCone : MonoBehaviour
         tempoVisual -= Time.deltaTime;
 
         if (tempoVisual <= 0f && visualRenderer != null)
-        {
             visualRenderer.enabled = false;
-        }
     }
 
     private void CriarVisual()
     {
-        GameObject objetoVisual = new GameObject("Visual Espada Cone");
+        GameObject objetoVisual =
+            new GameObject("Visual Espada Cone");
 
         visualCone = objetoVisual.transform;
         visualCone.SetParent(transform, false);
         visualCone.localPosition = Vector3.zero;
 
-        MeshFilter filtro = objetoVisual.AddComponent<MeshFilter>();
+        MeshFilter filtro =
+            objetoVisual.AddComponent<MeshFilter>();
 
-        visualRenderer = objetoVisual.AddComponent<MeshRenderer>();
+        visualRenderer =
+            objetoVisual.AddComponent<MeshRenderer>();
 
-        // Cria o formato de um cone em forma de setor circular.
         int segmentos = 32;
 
         Vector3[] vertices = new Vector3[segmentos + 2];
@@ -199,7 +261,7 @@ public class ArmaEspadaCone : MonoBehaviour
 
         vertices[0] = Vector3.zero;
 
-        float alcanceVisual = Mathf.Max(0.1f, alcance);
+        float alcanceVisual = Mathf.Max(0.1f, alcanceAtual);
 
         for (int i = 0; i <= segmentos; i++)
         {
@@ -235,7 +297,6 @@ public class ArmaEspadaCone : MonoBehaviour
 
         filtro.mesh = meshVisual;
 
-        // Cria um material padrão caso nenhum seja atribuído.
         if (materialCone != null)
         {
             materialInstancia = new Material(materialCone);
@@ -256,8 +317,39 @@ public class ArmaEspadaCone : MonoBehaviour
 
         visualRenderer.sortingLayerName = camadaOrdenacao;
         visualRenderer.sortingOrder = ordemOrdenacao;
-
         visualRenderer.enabled = false;
+    }
+
+    private void AtualizarMeshVisual()
+    {
+        if (meshVisual == null)
+            return;
+
+        Vector3[] vertices = meshVisual.vertices;
+
+        int segmentos = vertices.Length - 2;
+
+        float alcanceVisual = Mathf.Max(0.1f, alcanceAtual);
+
+        for (int i = 0; i <= segmentos; i++)
+        {
+            float porcentagem = (float)i / segmentos;
+
+            float angulo = Mathf.Lerp(
+                -aberturaCone * 0.5f,
+                aberturaCone * 0.5f,
+                porcentagem
+            ) * Mathf.Deg2Rad;
+
+            vertices[i + 1] = new Vector3(
+                Mathf.Cos(angulo) * alcanceVisual,
+                Mathf.Sin(angulo) * alcanceVisual,
+                0f
+            );
+        }
+
+        meshVisual.vertices = vertices;
+        meshVisual.RecalculateBounds();
     }
 
     private void OnDestroy()

@@ -11,6 +11,17 @@ public class CajadoTrovao : MonoBehaviour
     [SerializeField] private float dano = 30f;
     [SerializeField] private int raiosPorAtaque = 2;
 
+    [Header("Progressão da arma")]
+
+    [SerializeField, Range(0f, 0.9f)]
+    private float reducaoCooldownPorNivelPar = 0.10f;
+
+    [SerializeField, Min(0f)]
+    private float aumentoDanoPorNivelImpar = 0.20f;
+
+    [SerializeField, Min(0.01f)]
+    private float cooldownMinimo = 0.1f;
+
     [Header("Efeito visual")]
 
     [SerializeField] private float alturaRaio = 3.5f;
@@ -26,12 +37,20 @@ public class CajadoTrovao : MonoBehaviour
     [SerializeField] private int ordemOrdenacao = 20;
 
     private bool armaAtiva;
+
+    private int nivel;
+
     private float tempoProximoAtaque;
+    private float intervaloAtaqueAtual;
+    private float danoAtual;
 
     private Material materialInstancia;
 
+    public int Nivel => nivel;
+
     private void Awake()
     {
+        AtualizarAtributos();
         CriarMaterial();
     }
 
@@ -44,10 +63,52 @@ public class CajadoTrovao : MonoBehaviour
         tempoProximoAtaque = 0.1f;
     }
 
+    public void MelhorarNivel()
+    {
+        nivel++;
+
+        AtualizarAtributos();
+
+        if (!armaAtiva)
+        {
+            Ativar();
+        }
+        else
+        {
+            tempoProximoAtaque = Mathf.Min(
+                tempoProximoAtaque,
+                intervaloAtaqueAtual
+            );
+        }
+    }
+
+    private void AtualizarAtributos()
+    {
+        int melhoriasCooldown = nivel / 2;
+
+        int melhoriasDano = Mathf.Max(
+            0,
+            (nivel - 1) / 2
+        );
+
+        float multiplicadorCooldown =
+            1f - melhoriasCooldown * reducaoCooldownPorNivelPar;
+
+        intervaloAtaqueAtual = Mathf.Max(
+            cooldownMinimo,
+            intervaloAtaque * Mathf.Max(0.1f, multiplicadorCooldown)
+        );
+
+        danoAtual = dano * (
+            1f + melhoriasDano * aumentoDanoPorNivelImpar
+        );
+    }
+
     private void Update()
     {
         if (!armaAtiva || Time.timeScale <= 0f)
-        return;
+            return;
+
         tempoProximoAtaque -= Time.deltaTime;
 
         if (tempoProximoAtaque <= 0f)
@@ -56,7 +117,7 @@ public class CajadoTrovao : MonoBehaviour
 
             tempoProximoAtaque = Mathf.Max(
                 0.1f,
-                intervaloAtaque
+                intervaloAtaqueAtual
             );
         }
     }
@@ -70,7 +131,6 @@ public class CajadoTrovao : MonoBehaviour
 
         Vector2 centro = transform.position;
 
-        // Separa os inimigos que estão dentro do alcance.
         foreach (GameObject inimigo in inimigos)
         {
             if (inimigo == null)
@@ -82,13 +142,12 @@ public class CajadoTrovao : MonoBehaviour
             );
 
             if (distancia <= alcance)
-            {
                 alvos.Add(inimigo);
-            }
         }
 
         if (alvos.Count == 0)
             return;
+
         int quantidade = Mathf.Min(
             Mathf.Max(1, raiosPorAtaque),
             alvos.Count
@@ -110,12 +169,11 @@ public class CajadoTrovao : MonoBehaviour
                 alvo.GetComponent<Damageable>();
 
             if (damageable == null)
-                damageable = alvo.GetComponentInParent<Damageable>();
+                damageable =
+                    alvo.GetComponentInParent<Damageable>();
 
             if (damageable != null)
-            {
-                damageable.ReceberDano(dano);
-            }
+                damageable.ReceberDano(danoAtual);
 
             CriarRaio(posicaoAlvo);
         }
@@ -136,16 +194,16 @@ public class CajadoTrovao : MonoBehaviour
         }
 
         if (materialInstancia != null)
-        {
             materialInstancia.color = corRaio;
-        }
     }
 
     private void CriarRaio(Vector3 posicaoAlvo)
     {
-        GameObject objetoRaio = new GameObject("Efeito Relampago");
+        GameObject objetoRaio =
+            new GameObject("Efeito Relampago");
 
-        LineRenderer linha = objetoRaio.AddComponent<LineRenderer>();
+        LineRenderer linha =
+            objetoRaio.AddComponent<LineRenderer>();
 
         linha.useWorldSpace = true;
         linha.positionCount = 7;
@@ -165,11 +223,8 @@ public class CajadoTrovao : MonoBehaviour
         linha.endColor = corRaio;
 
         if (materialInstancia != null)
-        {
             linha.sharedMaterial = materialInstancia;
-        }
 
-        // Começo e fim do relâmpago.
         float posicaoZ = posicaoAlvo.z - 0.2f;
 
         Vector3 inicio = new Vector3(
@@ -183,6 +238,7 @@ public class CajadoTrovao : MonoBehaviour
             posicaoAlvo.y,
             posicaoZ
         );
+
         for (int i = 0; i < linha.positionCount; i++)
         {
             float porcentagem =

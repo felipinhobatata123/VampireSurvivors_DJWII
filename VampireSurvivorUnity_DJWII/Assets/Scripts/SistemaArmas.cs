@@ -25,29 +25,53 @@ public class SistemaArmas : MonoBehaviour
             case TipoArma.Attack:
 
                 if (attack != null)
-                    attack.Ativar();
+                    attack.MelhorarNivel();
                 else
-                    Debug.LogError("PlayerAttack não encontrado no jogador.");
+                    Debug.LogError(
+                        "PlayerAttack não encontrado no jogador."
+                    );
 
                 break;
 
             case TipoArma.EspadaCone:
 
                 if (espada != null)
-                    espada.Ativar();
+                    espada.MelhorarNivel();
                 else
-                    Debug.LogError("ArmaEspadaCone não encontrada no jogador.");
+                    Debug.LogError(
+                        "ArmaEspadaCone não encontrada no jogador."
+                    );
 
                 break;
 
             case TipoArma.CajadoTrovao:
 
                 if (cajadoTrovao != null)
-                    cajadoTrovao.Ativar();
+                    cajadoTrovao.MelhorarNivel();
                 else
-                    Debug.LogError("CajadoTrovao não encontrado no jogador.");
+                    Debug.LogError(
+                        "CajadoTrovao não encontrado no jogador."
+                    );
 
                 break;
+        }
+    }
+
+    public int ObterNivel(TipoArma tipo)
+    {
+        switch (tipo)
+        {
+            case TipoArma.Attack:
+                return attack != null ? attack.Nivel : 0;
+
+            case TipoArma.EspadaCone:
+                return espada != null ? espada.Nivel : 0;
+
+            case TipoArma.CajadoTrovao:
+                return cajadoTrovao != null ? cajadoTrovao.Nivel : 0;
+
+            default:
+                return 0;
         }
     }
 }

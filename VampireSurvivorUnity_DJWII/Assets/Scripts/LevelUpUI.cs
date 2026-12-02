@@ -210,7 +210,7 @@ public class LevelUpUI : MonoBehaviour
 
             if (textoBotao != null)
             {
-                textoBotao.text = item.nome;
+                textoBotao.text = ObterTextoOpcao(item);
             }
             else
             {
@@ -266,5 +266,34 @@ public class LevelUpUI : MonoBehaviour
 
         Time.timeScale = escalaAnterior;
         AudioListener.pause = audioAnterior;
+    }
+        private string ObterTextoOpcao(ItemDisponivel item)
+    {
+        if (sistemaArmas == null)
+            return item.nome;
+
+        int proximoNivel =
+            sistemaArmas.ObterNivel(item.tipo) + 1;
+
+        string melhoria;
+
+        if (proximoNivel == 1)
+        {
+            melhoria = "Desbloqueio";
+        }
+        else if (proximoNivel % 2 == 0)
+        {
+            melhoria = "Cooldown";
+        }
+        else if (item.tipo == TipoArma.EspadaCone)
+        {
+            melhoria = "Alcance";
+        }
+        else
+        {
+            melhoria = "Dano";
+        }
+
+        return $"{item.nome}\nNível {proximoNivel} • {melhoria}";
     }
 }
