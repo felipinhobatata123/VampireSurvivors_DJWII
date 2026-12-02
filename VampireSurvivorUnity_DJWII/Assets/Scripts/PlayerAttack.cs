@@ -1,3 +1,4 @@
+
 using UnityEngine;
 using System.Collections;
 
@@ -29,10 +30,17 @@ public class PlayerAttack : MonoBehaviour
     private int nivel;
     private bool armaAtiva;
 
+    private Personagem personagem;
+
     public int Nivel => nivel;
 
     private void Awake()
     {
+        personagem = GetComponentInParent<Personagem>();
+
+        if (personagem == null)
+            personagem = FindFirstObjectByType<Personagem>();
+
         AtualizarAtributos();
     }
 
@@ -64,6 +72,19 @@ public class PlayerAttack : MonoBehaviour
         }
     }
 
+    public void AtualizarBonusGlobais()
+    {
+        AtualizarAtributos();
+
+        if (armaAtiva)
+        {
+            tempoAtaque = Mathf.Min(
+                tempoAtaque,
+                intervaloAtaqueAtual
+            );
+        }
+    }
+
     private void AtualizarAtributos()
     {
         int melhoriasCooldown = nivel / 2;
@@ -76,14 +97,25 @@ public class PlayerAttack : MonoBehaviour
         float multiplicadorCooldown =
             1f - melhoriasCooldown * reducaoCooldownPorNivelPar;
 
+        float multiplicadorDanoLocal =
+            1f + melhoriasDano * aumentoDanoPorNivelImpar;
+
+        float bonusCooldown = personagem != null
+            ? personagem.MultiplicadorCooldown
+            : 1f;
+
+        float bonusDano = personagem != null
+            ? personagem.MultiplicadorDano
+            : 1f;
+
         intervaloAtaqueAtual = Mathf.Max(
             cooldownMinimo,
-            intervaloAtaque * Mathf.Max(0.1f, multiplicadorCooldown)
+            intervaloAtaque *
+            Mathf.Max(0.1f, multiplicadorCooldown) *
+            bonusCooldown
         );
 
-        danoAtual = dano * (
-            1f + melhoriasDano * aumentoDanoPorNivelImpar
-        );
+        danoAtual = dano * multiplicadorDanoLocal * bonusDano;
     }
 
     private void Update()

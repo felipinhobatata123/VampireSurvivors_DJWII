@@ -1,3 +1,4 @@
+
 using UnityEngine;
 
 public class ArmaEspadaCone : MonoBehaviour
@@ -35,7 +36,6 @@ public class ArmaEspadaCone : MonoBehaviour
     [SerializeField] private int ordemOrdenacao = 10;
 
     private bool armaAtiva;
-
     private int nivel;
 
     private float tempoProximoAtaque;
@@ -43,16 +43,24 @@ public class ArmaEspadaCone : MonoBehaviour
 
     private float intervaloAtaqueAtual;
     private float alcanceAtual;
+    private float danoAtual;
 
     private Transform visualCone;
     private MeshRenderer visualRenderer;
     private Mesh meshVisual;
     private Material materialInstancia;
 
+    private Personagem personagem;
+
     public int Nivel => nivel;
 
     private void Awake()
     {
+        personagem = GetComponentInParent<Personagem>();
+
+        if (personagem == null)
+            personagem = FindFirstObjectByType<Personagem>();
+
         AtualizarAtributos();
         CriarVisual();
     }
@@ -85,6 +93,19 @@ public class ArmaEspadaCone : MonoBehaviour
         }
     }
 
+    public void AtualizarBonusGlobais()
+    {
+        AtualizarAtributos();
+
+        if (armaAtiva)
+        {
+            tempoProximoAtaque = Mathf.Min(
+                tempoProximoAtaque,
+                intervaloAtaqueAtual
+            );
+        }
+    }
+
     private void AtualizarAtributos()
     {
         int melhoriasCooldown = nivel / 2;
@@ -97,14 +118,26 @@ public class ArmaEspadaCone : MonoBehaviour
         float multiplicadorCooldown =
             1f - melhoriasCooldown * reducaoCooldownPorNivelPar;
 
+        float bonusCooldown = personagem != null
+            ? personagem.MultiplicadorCooldown
+            : 1f;
+
+        float bonusDano = personagem != null
+            ? personagem.MultiplicadorDano
+            : 1f;
+
         intervaloAtaqueAtual = Mathf.Max(
             cooldownMinimo,
-            intervaloAtaque * Mathf.Max(0.1f, multiplicadorCooldown)
+            intervaloAtaque *
+            Mathf.Max(0.1f, multiplicadorCooldown) *
+            bonusCooldown
         );
 
         alcanceAtual = alcance * (
             1f + melhoriasAlcance * aumentoAlcancePorNivelImpar
         );
+
+        danoAtual = dano * bonusDano;
 
         AtualizarMeshVisual();
     }
@@ -119,9 +152,7 @@ public class ArmaEspadaCone : MonoBehaviour
         tempoProximoAtaque -= Time.deltaTime;
 
         if (tempoProximoAtaque <= 0f)
-        {
             Atacar();
-        }
     }
 
     private void Atacar()
@@ -199,7 +230,7 @@ public class ArmaEspadaCone : MonoBehaviour
                     inimigo.GetComponentInParent<Damageable>();
 
             if (damageable != null)
-                damageable.ReceberDano(dano);
+                damageable.ReceberDano(danoAtual);
         }
 
         tempoProximoAtaque = Mathf.Max(

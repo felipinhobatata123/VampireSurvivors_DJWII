@@ -1,13 +1,14 @@
+
 using UnityEngine;
 
 public class Damageable : MonoBehaviour
 {
     [SerializeField] private float vidaMaxima = 100f;
+
     public float VidaAtual => vidaAtual;
     public float VidaMaxima => vidaMaxima;
 
     [Header("Experiência")]
-
     [SerializeField] private GameObject orbePrefab;
 
     [Min(0)]
@@ -32,14 +33,21 @@ public class Damageable : MonoBehaviour
         {
             vidaAtual = 0f;
             morreu = true;
-
             Morrer();
         }
     }
 
+    public void AumentarVidaMaxima(float quantidade)
+    {
+        if (quantidade <= 0f)
+            return;
+
+        vidaMaxima += quantidade;
+        vidaAtual = Mathf.Min(vidaMaxima, vidaAtual + quantidade);
+    }
+
     private void Morrer()
     {
-        // Morte do jogador.
         if (CompareTag("Player"))
         {
             if (GameManager.Instance != null)
@@ -48,7 +56,6 @@ public class Damageable : MonoBehaviour
             return;
         }
 
-        // Cria o orbe de experiência.
         if (orbePrefab != null)
         {
             GameObject instanciaOrbe = Instantiate(
@@ -60,13 +67,9 @@ public class Damageable : MonoBehaviour
             Orbe orbe = instanciaOrbe.GetComponent<Orbe>();
 
             if (orbe != null)
-            {
                 orbe.ConfigurarXP(ExperienceGain);
-            }
             else
-            {
                 Debug.LogError("O prefab do orbe não possui o script Orbe.");
-            }
         }
         else
         {

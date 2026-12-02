@@ -12,7 +12,6 @@ public class LevelUpUI : MonoBehaviour
     private class ItemDisponivel
     {
         public TipoArma tipo;
-
         public string nome;
     }
 
@@ -30,7 +29,6 @@ public class LevelUpUI : MonoBehaviour
     [SerializeField] private SistemaArmas sistemaArmas;
 
     private ItemDisponivel[] opcoesAtuais;
-
     private UnityAction[] callbacks;
 
     private int escolhasPendentes;
@@ -52,7 +50,6 @@ public class LevelUpUI : MonoBehaviour
             sistemaArmas = FindFirstObjectByType<SistemaArmas>();
 
         opcoesAtuais = new ItemDisponivel[botoes.Length];
-
         callbacks = new UnityAction[botoes.Length];
 
         ConfigurarBotoes();
@@ -90,6 +87,7 @@ public class LevelUpUI : MonoBehaviour
             AudioListener.pause = audioAnterior;
         }
     }
+
     public void IniciarEscolhaInicial()
     {
         if (escolhaInicialSolicitada)
@@ -166,6 +164,8 @@ public class LevelUpUI : MonoBehaviour
 
             return;
         }
+
+        // Embaralha os itens para o sorteio.
 
         for (int i = 0; i < disponiveis.Count; i++)
         {
@@ -267,7 +267,8 @@ public class LevelUpUI : MonoBehaviour
         Time.timeScale = escalaAnterior;
         AudioListener.pause = audioAnterior;
     }
-        private string ObterTextoOpcao(ItemDisponivel item)
+
+    private string ObterTextoOpcao(ItemDisponivel item)
     {
         if (sistemaArmas == null)
             return item.nome;
@@ -277,21 +278,40 @@ public class LevelUpUI : MonoBehaviour
 
         string melhoria;
 
-        if (proximoNivel == 1)
+        switch (item.tipo)
         {
-            melhoria = "Desbloqueio";
-        }
-        else if (proximoNivel % 2 == 0)
-        {
-            melhoria = "Cooldown";
-        }
-        else if (item.tipo == TipoArma.EspadaCone)
-        {
-            melhoria = "Alcance";
-        }
-        else
-        {
-            melhoria = "Dano";
+            case TipoArma.Luva:
+                melhoria = "Cooldown global";
+                break;
+
+            case TipoArma.Capacete:
+                melhoria = "Vida máxima";
+                break;
+
+            case TipoArma.Livro:
+                melhoria = "Dano global";
+                break;
+
+            case TipoArma.EspadaCone:
+                melhoria = proximoNivel == 1
+                    ? "Desbloqueio"
+                    : proximoNivel % 2 == 0
+                        ? "Cooldown"
+                        : "Alcance";
+                break;
+
+            case TipoArma.Attack:
+            case TipoArma.CajadoTrovao:
+                melhoria = proximoNivel == 1
+                    ? "Desbloqueio"
+                    : proximoNivel % 2 == 0
+                        ? "Cooldown"
+                        : "Dano";
+                break;
+
+            default:
+                melhoria = "Melhoria";
+                break;
         }
 
         return $"{item.nome}\nNível {proximoNivel} • {melhoria}";

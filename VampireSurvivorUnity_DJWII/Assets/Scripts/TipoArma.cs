@@ -1,6 +1,10 @@
+
 public enum TipoArma
 {
     Attack,
     EspadaCone,
-    CajadoTrovao
+    CajadoTrovao,
+    Luva,
+    Capacete,
+    Livro
 }

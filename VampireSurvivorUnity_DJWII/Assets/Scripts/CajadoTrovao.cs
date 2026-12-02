@@ -1,3 +1,4 @@
+
 using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
@@ -37,7 +38,6 @@ public class CajadoTrovao : MonoBehaviour
     [SerializeField] private int ordemOrdenacao = 20;
 
     private bool armaAtiva;
-
     private int nivel;
 
     private float tempoProximoAtaque;
@@ -46,10 +46,17 @@ public class CajadoTrovao : MonoBehaviour
 
     private Material materialInstancia;
 
+    private Personagem personagem;
+
     public int Nivel => nivel;
 
     private void Awake()
     {
+        personagem = GetComponentInParent<Personagem>();
+
+        if (personagem == null)
+            personagem = FindFirstObjectByType<Personagem>();
+
         AtualizarAtributos();
         CriarMaterial();
     }
@@ -82,6 +89,19 @@ public class CajadoTrovao : MonoBehaviour
         }
     }
 
+    public void AtualizarBonusGlobais()
+    {
+        AtualizarAtributos();
+
+        if (armaAtiva)
+        {
+            tempoProximoAtaque = Mathf.Min(
+                tempoProximoAtaque,
+                intervaloAtaqueAtual
+            );
+        }
+    }
+
     private void AtualizarAtributos()
     {
         int melhoriasCooldown = nivel / 2;
@@ -94,14 +114,25 @@ public class CajadoTrovao : MonoBehaviour
         float multiplicadorCooldown =
             1f - melhoriasCooldown * reducaoCooldownPorNivelPar;
 
+        float multiplicadorDanoLocal =
+            1f + melhoriasDano * aumentoDanoPorNivelImpar;
+
+        float bonusCooldown = personagem != null
+            ? personagem.MultiplicadorCooldown
+            : 1f;
+
+        float bonusDano = personagem != null
+            ? personagem.MultiplicadorDano
+            : 1f;
+
         intervaloAtaqueAtual = Mathf.Max(
             cooldownMinimo,
-            intervaloAtaque * Mathf.Max(0.1f, multiplicadorCooldown)
+            intervaloAtaque *
+            Mathf.Max(0.1f, multiplicadorCooldown) *
+            bonusCooldown
         );
 
-        danoAtual = dano * (
-            1f + melhoriasDano * aumentoDanoPorNivelImpar
-        );
+        danoAtual = dano * multiplicadorDanoLocal * bonusDano;
     }
 
     private void Update()
