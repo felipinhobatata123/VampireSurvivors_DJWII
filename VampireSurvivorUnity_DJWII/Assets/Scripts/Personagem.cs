@@ -69,12 +69,29 @@ public class Personagem : MonoBehaviour
         if (damageable == null)
             Debug.LogError("Damageable não encontrado no jogador.");
 
-        AtualizarHUD();
+        if (sistemaArmas == null)
+        {
+            Debug.LogError("SistemaArmas não encontrado no jogador.");
+        }
+        else if (SelecaoArmaInicial.PossuiEscolha)
+        {
+            sistemaArmas.Equipar(
+                SelecaoArmaInicial.ArmaEscolhida
+            );
 
-        if (levelUpUI != null)
-            levelUpUI.IniciarEscolhaInicial();
+            Debug.Log(
+                "Arma inicial equipada: " +
+                SelecaoArmaInicial.ArmaEscolhida
+            );
+        }
         else
-            Debug.LogError("LevelUpUI não encontrado na cena.");
+        {
+            Debug.LogError(
+                "Nenhuma arma inicial foi selecionada!"
+            );
+        }
+
+        AtualizarHUD();
     }
 
     private void Update()
@@ -110,7 +127,10 @@ public class Personagem : MonoBehaviour
             Experience -= XPParaProximoNivel;
             Nivel++;
 
-            XPParaProximoNivel += Mathf.Max(0, aumentoXPPorNivel);
+            XPParaProximoNivel += Mathf.Max(
+                0,
+                aumentoXPPorNivel
+            );
 
             if (levelUpUI == null)
                 levelUpUI = FindFirstObjectByType<LevelUpUI>();
