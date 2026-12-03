@@ -15,6 +15,7 @@ GameObject:
   - component: {fileID: 6847206383997426955}
   - component: {fileID: 4944295655487991523}
   - component: {fileID: 1115057022230340309}
+  - component: {fileID: 5864264932215505115}
   m_Layer: 0
   m_Name: Enemy 1
   m_TagString: Enemy
@@ -32,7 +33,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: -7.13, y: -0.29, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 2, y: 2, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -81,8 +82,8 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
-  m_Sprite: {fileID: 7482667652216324306, guid: 311925a002f4447b3a28927169b83ea6, type: 3}
-  m_Color: {r: 1, g: 0.45439577, b: 0, a: 1}
+  m_Sprite: {fileID: -2897721218942066050, guid: 0b968d750acbb844cbdd71e7dc9e2262, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -194,15 +195,37 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 0}
+  m_Offset: {x: 0.0019052029, y: 0.000000029802322}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
-    oldSize: {x: 1, y: 1}
+    oldSize: {x: 0.86, y: 0.79}
     newSize: {x: 1, y: 1}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 1, y: 1}
+  m_Size: {x: 0.8513937, y: 0.771375}
   m_EdgeRadius: 0
+--- !u!114 &5864264932215505115
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5986166693887554315}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 468a7ed12aadb7142b93692cf6e86255, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  spriteRenderer: {fileID: 6581121058595622838}
+  quadros:
+  - {fileID: -2897721218942066050, guid: 0b968d750acbb844cbdd71e7dc9e2262, type: 3}
+  - {fileID: -5606342339061636125, guid: f0eda48b34192b04dae1cbd631f706fd, type: 3}
+  - {fileID: 316773802022671139, guid: ca549e3509c15544a962dcb34df823f5, type: 3}
+  - {fileID: 8281558052787203371, guid: 5211058e37bed9a46897f4c34f4fc857, type: 3}
+  - {fileID: 4215259243335269087, guid: 0ca39f7dfdeb7fe41b8f007dd2ad1042, type: 3}
+  - {fileID: -7367664249148211136, guid: fb5544fcc5ea17244a92c5c60b31f579, type: 3}
+  quadrosPorSegundo: 10
+  movimentoMinimo: 0.0001

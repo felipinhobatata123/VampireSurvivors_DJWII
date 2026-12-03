@@ -13,6 +13,7 @@ public class LevelUpUI : MonoBehaviour
     {
         public TipoArma tipo;
         public string nome;
+        public Sprite icone;
     }
 
     [Header("Painel")]
@@ -20,6 +21,9 @@ public class LevelUpUI : MonoBehaviour
 
     [Header("Botões de melhoria")]
     [SerializeField] private Button[] botoes = new Button[3];
+
+    [Header("Ícones dos botões")]
+    [SerializeField] private Image[] iconesBotoes = new Image[3];
 
     [Header("Botão da roleta")]
     [SerializeField] private Button botaoRoletar;
@@ -213,26 +217,25 @@ public class LevelUpUI : MonoBehaviour
 
         for (int i = 0; i < botoes.Length; i++)
         {
-            if (botoes[i] == null)
-                continue;
-
             bool possuiItem = i < quantidade;
 
-            botoes[i].gameObject.SetActive(possuiItem);
+            if (botoes[i] != null)
+            {
+                botoes[i].gameObject.SetActive(possuiItem);
+            }
 
             if (!possuiItem)
             {
                 opcoesAtuais[i] = null;
+
+                AtualizarVisualBotao(i);
+
                 continue;
             }
 
             opcoesAtuais[i] = disponiveis[i];
 
-            TMP_Text textoBotao =
-                botoes[i].GetComponentInChildren<TMP_Text>(true);
-
-            if (textoBotao != null)
-                textoBotao.text = ObterTextoOpcao(opcoesAtuais[i]);
+            AtualizarVisualBotao(i);
         }
 
         // Salva a combinação original deste level up.
@@ -246,6 +249,46 @@ public class LevelUpUI : MonoBehaviour
                 opcoesIniciais,
                 opcoesAtuais.Length
             );
+        }
+    }
+
+    private void AtualizarVisualBotao(int indice)
+    {
+        if (indice < 0 || indice >= opcoesAtuais.Length)
+            return;
+
+        ItemDisponivel item = opcoesAtuais[indice];
+
+        // Atualiza o texto do botão.
+        if (botoes[indice] != null)
+        {
+            TMP_Text textoBotao =
+                botoes[indice].GetComponentInChildren<TMP_Text>(true);
+
+            if (textoBotao != null)
+            {
+                textoBotao.text = item != null
+                    ? ObterTextoOpcao(item)
+                    : "";
+            }
+        }
+
+        // Atualiza o ícone do botão.
+        if (iconesBotoes != null &&
+            indice < iconesBotoes.Length &&
+            iconesBotoes[indice] != null)
+        {
+            Image imagem = iconesBotoes[indice];
+
+            imagem.sprite = item != null
+                ? item.icone
+                : null;
+
+            imagem.preserveAspect = true;
+            imagem.raycastTarget = false;
+
+            imagem.enabled =
+                item != null && item.icone != null;
         }
     }
 
@@ -304,6 +347,7 @@ public class LevelUpUI : MonoBehaviour
             Debug.LogWarning(
                 "Não existem itens suficientes para trocar a combinação."
             );
+
             return;
         }
 
@@ -327,7 +371,9 @@ public class LevelUpUI : MonoBehaviour
         AtualizarTextosBotoes();
     }
 
-    private bool MesmaCombinacao(List<ItemDisponivel> novasOpcoes)
+    private bool MesmaCombinacao(
+        List<ItemDisponivel> novasOpcoes
+    )
     {
         if (opcoesAtuais == null)
             return false;
@@ -384,14 +430,7 @@ public class LevelUpUI : MonoBehaviour
     {
         for (int i = 0; i < botoes.Length; i++)
         {
-            if (botoes[i] == null || opcoesAtuais[i] == null)
-                continue;
-
-            TMP_Text textoBotao =
-                botoes[i].GetComponentInChildren<TMP_Text>(true);
-
-            if (textoBotao != null)
-                textoBotao.text = ObterTextoOpcao(opcoesAtuais[i]);
+            AtualizarVisualBotao(i);
         }
     }
 

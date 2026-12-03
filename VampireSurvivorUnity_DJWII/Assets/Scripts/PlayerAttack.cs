@@ -23,6 +23,9 @@ public class PlayerAttack : MonoBehaviour
     [SerializeField, Min(0.01f)]
     private float cooldownMinimo = 0.1f;
 
+    [Header("Visual do projétil")]
+    [SerializeField] private float ajusteRotacaoSprite = 0f;
+
     private float tempoAtaque;
     private float intervaloAtaqueAtual;
     private float danoAtual;
@@ -200,6 +203,17 @@ public class PlayerAttack : MonoBehaviour
                 (Vector2)alvo.transform.position -
                 (Vector2)tiro.transform.position
             ).normalized;
+
+            float angulo = Mathf.Atan2(
+                direcao.y,
+                direcao.x
+            ) * Mathf.Rad2Deg;
+
+            tiro.transform.rotation = Quaternion.Euler(
+                0f,
+                0f,
+                angulo + ajusteRotacaoSprite
+            );
 
             tiro.transform.position +=
                 (Vector3)direcao * velocidadeTiro * Time.deltaTime;

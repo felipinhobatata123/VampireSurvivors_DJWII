@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 3963569328848873986}
   - component: {fileID: 8969784199828372739}
   - component: {fileID: 1367157521942269282}
+  - component: {fileID: 1366811953136710348}
   m_Layer: 0
   m_Name: Orbe
   m_TagString: Untagged
@@ -29,7 +30,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 50.2, y: -2.22, z: 0}
-  m_LocalScale: {x: 0.5, y: 0.5, z: 1}
+  m_LocalScale: {x: 3, y: 3, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -78,7 +79,7 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
-  m_Sprite: {fileID: -2413806693520163455, guid: a86470a33a6bf42c4b3595704624658b, type: 3}
+  m_Sprite: {fileID: 3192625283615062451, guid: 728232c17dc161a408e276319e7a666c, type: 3}
   m_Color: {r: 0.87787485, g: 1, b: 0, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -101,7 +102,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ba9854c28f9e5c142b269fc678144706, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  PersonagemAtual: {fileID: 1431904838936265081, guid: 757f555f7cf788c42bb82fc06fe2ecc2, type: 3}
+  valorXP: 25
+  dinheiroGanho: 100
 --- !u!58 &1367157521942269282
 CircleCollider2D:
   m_ObjectHideFlags: 0
@@ -136,5 +138,29 @@ CircleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 0}
-  m_Radius: 0.5
+  m_Offset: {x: 0.0015252432, y: 0}
+  m_Radius: 0.10200182
+--- !u!114 &1366811953136710348
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8886254555721555184}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d2ae94fd40d28ae43958af961f7e4425, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  spriteRenderer: {fileID: 3963569328848873986}
+  quadros:
+  - {fileID: 3192625283615062451, guid: 728232c17dc161a408e276319e7a666c, type: 3}
+  - {fileID: -7182438757868450377, guid: 36b0376204af1c9418b258e022ce1a7f, type: 3}
+  - {fileID: 3716268907677027136, guid: 4c5f3c81a0d616b4984c0c9037664889, type: 3}
+  - {fileID: -752421128575729627, guid: 0ea2ef96c83f09347815d598efaf5def, type: 3}
+  - {fileID: -8575447635296061881, guid: fd616f81a49cff24cbe5c42f85577fac, type: 3}
+  quadrosPorSegundo: 10
+  repetir: 1
+  tocarAoIniciar: 1
+  desativarRendererAoTerminar: 0
+  destruirObjetoAoTerminar: 0

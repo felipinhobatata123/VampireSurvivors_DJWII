@@ -26,29 +26,26 @@ public class ArmaEspadaCone : MonoBehaviour
 
     [Header("Efeito visual")]
 
-    [SerializeField] private float duracaoVisual = 0.15f;
+    [SerializeField] private Transform visualEspada;
+    [SerializeField] private AnimacaoSprite animacaoEspada;
 
-    [SerializeField] private Color corVisual =
-        new Color(0.3f, 0.8f, 1f, 0.35f);
+    [Tooltip("Correção da rotação da imagem original.")]
+    [SerializeField] private float ajusteRotacaoSprite = 0f;
 
-    [SerializeField] private Material materialCone;
-    [SerializeField] private string camadaOrdenacao = "Default";
-    [SerializeField] private int ordemOrdenacao = 10;
+    [Tooltip("Distância inicial do efeito em relação ao jogador.")]
+    [SerializeField, Min(0f)]
+    private float distanciaVisual = 0.75f;
 
     private bool armaAtiva;
     private int nivel;
 
     private float tempoProximoAtaque;
-    private float tempoVisual;
 
     private float intervaloAtaqueAtual;
     private float alcanceAtual;
     private float danoAtual;
 
-    private Transform visualCone;
-    private MeshRenderer visualRenderer;
-    private Mesh meshVisual;
-    private Material materialInstancia;
+    private Vector3 escalaVisualBase;
 
     private Personagem personagem;
 
@@ -61,8 +58,38 @@ public class ArmaEspadaCone : MonoBehaviour
         if (personagem == null)
             personagem = FindFirstObjectByType<Personagem>();
 
+        // Localiza o objeto visual.
+        if (visualEspada == null)
+            visualEspada = transform.Find("VisualEspada");
+
+        // Localiza o componente de animação.
+        if (animacaoEspada == null && visualEspada != null)
+        {
+            animacaoEspada =
+                visualEspada.GetComponent<AnimacaoSprite>();
+        }
+
+        // Guarda a escala original do efeito.
+        if (visualEspada != null)
+        {
+            escalaVisualBase = visualEspada.localScale;
+        }
+
+        if (visualEspada == null)
+        {
+            Debug.LogError(
+                "VisualEspada não encontrado em " + gameObject.name
+            );
+        }
+
+        if (animacaoEspada == null)
+        {
+            Debug.LogError(
+                "AnimacaoSprite não encontrado no VisualEspada."
+            );
+        }
+
         AtualizarAtributos();
-        CriarVisual();
     }
 
     public void Ativar()
@@ -139,15 +166,25 @@ public class ArmaEspadaCone : MonoBehaviour
 
         danoAtual = dano * bonusDano;
 
-        AtualizarMeshVisual();
+        // Atualiza o tamanho visual conforme o alcance.
+        AtualizarEscalaVisual();
+    }
+
+    private void AtualizarEscalaVisual()
+    {
+        if (visualEspada == null || alcance <= 0.001f)
+            return;
+
+        float multiplicadorVisual = alcanceAtual / alcance;
+
+        visualEspada.localScale =
+            escalaVisualBase * multiplicadorVisual;
     }
 
     private void Update()
     {
         if (!armaAtiva || Time.timeScale <= 0f)
             return;
-
-        AtualizarVisual();
 
         tempoProximoAtaque -= Time.deltaTime;
 
@@ -196,7 +233,7 @@ public class ArmaEspadaCone : MonoBehaviour
         if (direcao == Vector2.zero)
             direcao = Vector2.right;
 
-        MostrarCone(direcao);
+        MostrarAtaque(direcao);
 
         foreach (GameObject inimigo in inimigos)
         {
@@ -226,8 +263,10 @@ public class ArmaEspadaCone : MonoBehaviour
                 inimigo.GetComponent<Damageable>();
 
             if (damageable == null)
+            {
                 damageable =
                     inimigo.GetComponentInParent<Damageable>();
+            }
 
             if (damageable != null)
                 damageable.ReceberDano(danoAtual);
@@ -239,156 +278,32 @@ public class ArmaEspadaCone : MonoBehaviour
         );
     }
 
-    private void MostrarCone(Vector2 direcao)
+    private void MostrarAtaque(Vector2 direcao)
     {
-        if (visualCone == null || visualRenderer == null)
+        if (visualEspada == null || animacaoEspada == null)
             return;
+
+        float multiplicadorVisual =
+            alcanceAtual / Mathf.Max(0.001f, alcance);
 
         float angulo = Mathf.Atan2(
             direcao.y,
             direcao.x
         ) * Mathf.Rad2Deg;
 
-        visualCone.rotation = Quaternion.Euler(
+        visualEspada.position =
+            transform.position +
+            (Vector3)(
+                direcao.normalized *
+                distanciaVisual *
+                multiplicadorVisual
+            );
+
+        visualEspada.rotation = Quaternion.Euler(
             0f,
             0f,
-            angulo
+            angulo + ajusteRotacaoSprite
         );
-
-        visualRenderer.enabled = true;
-        tempoVisual = duracaoVisual;
-    }
-
-    private void AtualizarVisual()
-    {
-        if (tempoVisual <= 0f)
-            return;
-
-        tempoVisual -= Time.deltaTime;
-
-        if (tempoVisual <= 0f && visualRenderer != null)
-            visualRenderer.enabled = false;
-    }
-
-    private void CriarVisual()
-    {
-        GameObject objetoVisual =
-            new GameObject("Visual Espada Cone");
-
-        visualCone = objetoVisual.transform;
-        visualCone.SetParent(transform, false);
-        visualCone.localPosition = Vector3.zero;
-
-        MeshFilter filtro =
-            objetoVisual.AddComponent<MeshFilter>();
-
-        visualRenderer =
-            objetoVisual.AddComponent<MeshRenderer>();
-
-        int segmentos = 32;
-
-        Vector3[] vertices = new Vector3[segmentos + 2];
-        int[] triangulos = new int[segmentos * 3];
-
-        vertices[0] = Vector3.zero;
-
-        float alcanceVisual = Mathf.Max(0.1f, alcanceAtual);
-
-        for (int i = 0; i <= segmentos; i++)
-        {
-            float porcentagem = (float)i / segmentos;
-
-            float angulo = Mathf.Lerp(
-                -aberturaCone * 0.5f,
-                aberturaCone * 0.5f,
-                porcentagem
-            ) * Mathf.Deg2Rad;
-
-            vertices[i + 1] = new Vector3(
-                Mathf.Cos(angulo) * alcanceVisual,
-                Mathf.Sin(angulo) * alcanceVisual,
-                0f
-            );
-        }
-
-        for (int i = 0; i < segmentos; i++)
-        {
-            int indice = i * 3;
-
-            triangulos[indice] = 0;
-            triangulos[indice + 1] = i + 1;
-            triangulos[indice + 2] = i + 2;
-        }
-
-        meshVisual = new Mesh();
-        meshVisual.name = "Mesh Espada Cone";
-        meshVisual.vertices = vertices;
-        meshVisual.triangles = triangulos;
-        meshVisual.RecalculateBounds();
-
-        filtro.mesh = meshVisual;
-
-        if (materialCone != null)
-        {
-            materialInstancia = new Material(materialCone);
-        }
-        else
-        {
-            Shader shader = Shader.Find("Sprites/Default");
-
-            if (shader != null)
-                materialInstancia = new Material(shader);
-        }
-
-        if (materialInstancia != null)
-        {
-            materialInstancia.color = corVisual;
-            visualRenderer.sharedMaterial = materialInstancia;
-        }
-
-        visualRenderer.sortingLayerName = camadaOrdenacao;
-        visualRenderer.sortingOrder = ordemOrdenacao;
-        visualRenderer.enabled = false;
-    }
-
-    private void AtualizarMeshVisual()
-    {
-        if (meshVisual == null)
-            return;
-
-        Vector3[] vertices = meshVisual.vertices;
-
-        int segmentos = vertices.Length - 2;
-
-        float alcanceVisual = Mathf.Max(0.1f, alcanceAtual);
-
-        for (int i = 0; i <= segmentos; i++)
-        {
-            float porcentagem = (float)i / segmentos;
-
-            float angulo = Mathf.Lerp(
-                -aberturaCone * 0.5f,
-                aberturaCone * 0.5f,
-                porcentagem
-            ) * Mathf.Deg2Rad;
-
-            vertices[i + 1] = new Vector3(
-                Mathf.Cos(angulo) * alcanceVisual,
-                Mathf.Sin(angulo) * alcanceVisual,
-                0f
-            );
-        }
-
-        meshVisual.vertices = vertices;
-        meshVisual.RecalculateBounds();
-    }
-
-    private void OnDestroy()
-    {
-        if (meshVisual != null)
-            Destroy(meshVisual);
-
-        if (materialInstancia != null)
-            Destroy(materialInstancia);
+        animacaoEspada.Tocar();
     }
 }

@@ -1,6 +1,5 @@
 
 using UnityEngine;
-using System.Collections;
 using System.Collections.Generic;
 
 public class CajadoTrovao : MonoBehaviour
@@ -25,15 +24,18 @@ public class CajadoTrovao : MonoBehaviour
 
     [Header("Efeito visual")]
 
-    [SerializeField] private float alturaRaio = 3.5f;
-    [SerializeField] private float dispersaoRaio = 0.55f;
-    [SerializeField] private float duracaoVisual = 0.18f;
-    [SerializeField] private float larguraRaio = 0.14f;
+    [SerializeField] private GameObject prefabEfeitoRaio;
 
-    [SerializeField] private Color corRaio =
-        new Color(0.65f, 0.85f, 1f, 1f);
+    [Tooltip("Deslocamento visual em relação à posição do inimigo.")]
+    [SerializeField] private Vector3 deslocamentoVisual = Vector3.zero;
 
-    [SerializeField] private Material materialRaio;
+    [Tooltip("Multiplicador de tamanho do efeito.")]
+    [SerializeField, Min(0.01f)]
+    private float escalaVisual = 1f;
+
+    [Tooltip("Correção de rotação da imagem original.")]
+    [SerializeField] private float ajusteRotacaoSprite = 0f;
+
     [SerializeField] private string camadaOrdenacao = "Default";
     [SerializeField] private int ordemOrdenacao = 20;
 
@@ -43,8 +45,6 @@ public class CajadoTrovao : MonoBehaviour
     private float tempoProximoAtaque;
     private float intervaloAtaqueAtual;
     private float danoAtual;
-
-    private Material materialInstancia;
 
     private Personagem personagem;
 
@@ -57,8 +57,14 @@ public class CajadoTrovao : MonoBehaviour
         if (personagem == null)
             personagem = FindFirstObjectByType<Personagem>();
 
+        if (prefabEfeitoRaio == null)
+        {
+            Debug.LogError(
+                "Prefab do efeito de raio não configurado em CajadoTrovao."
+            );
+        }
+
         AtualizarAtributos();
-        CriarMaterial();
     }
 
     public void Ativar()
@@ -162,6 +168,7 @@ public class CajadoTrovao : MonoBehaviour
 
         Vector2 centro = transform.position;
 
+        // Encontra os inimigos dentro do alcance.
         foreach (GameObject inimigo in inimigos)
         {
             if (inimigo == null)
@@ -184,6 +191,7 @@ public class CajadoTrovao : MonoBehaviour
             alvos.Count
         );
 
+        // Seleciona alvos aleatórios sem repetir.
         for (int i = 0; i < quantidade; i++)
         {
             int indice = Random.Range(0, alvos.Count);
@@ -196,123 +204,55 @@ public class CajadoTrovao : MonoBehaviour
 
             Vector3 posicaoAlvo = alvo.transform.position;
 
+            // Aplica o dano.
             Damageable damageable =
                 alvo.GetComponent<Damageable>();
 
             if (damageable == null)
+            {
                 damageable =
                     alvo.GetComponentInParent<Damageable>();
+            }
 
             if (damageable != null)
                 damageable.ReceberDano(danoAtual);
 
+            // Cria o efeito visual na posição do alvo.
             CriarRaio(posicaoAlvo);
         }
     }
 
-    private void CriarMaterial()
-    {
-        if (materialRaio != null)
-        {
-            materialInstancia = new Material(materialRaio);
-        }
-        else
-        {
-            Shader shader = Shader.Find("Sprites/Default");
-
-            if (shader != null)
-                materialInstancia = new Material(shader);
-        }
-
-        if (materialInstancia != null)
-            materialInstancia.color = corRaio;
-    }
-
     private void CriarRaio(Vector3 posicaoAlvo)
     {
-        GameObject objetoRaio =
-            new GameObject("Efeito Relampago");
+        if (prefabEfeitoRaio == null)
+            return;
 
-        LineRenderer linha =
-            objetoRaio.AddComponent<LineRenderer>();
+        Vector3 posicaoVisual =
+            posicaoAlvo + deslocamentoVisual;
 
-        linha.useWorldSpace = true;
-        linha.positionCount = 7;
-
-        linha.startWidth = larguraRaio;
-        linha.endWidth = larguraRaio * 0.45f;
-
-        linha.numCapVertices = 2;
-        linha.numCornerVertices = 2;
-
-        linha.alignment = LineAlignment.View;
-
-        linha.sortingLayerName = camadaOrdenacao;
-        linha.sortingOrder = ordemOrdenacao;
-
-        linha.startColor = corRaio;
-        linha.endColor = corRaio;
-
-        if (materialInstancia != null)
-            linha.sharedMaterial = materialInstancia;
-
-        float posicaoZ = posicaoAlvo.z - 0.2f;
-
-        Vector3 inicio = new Vector3(
-            posicaoAlvo.x,
-            posicaoAlvo.y + alturaRaio,
-            posicaoZ
+        Quaternion rotacao = Quaternion.Euler(
+            0f,
+            0f,
+            ajusteRotacaoSprite
         );
 
-        Vector3 fim = new Vector3(
-            posicaoAlvo.x,
-            posicaoAlvo.y,
-            posicaoZ
+        GameObject efeito = Instantiate(
+            prefabEfeitoRaio,
+            posicaoVisual,
+            rotacao
         );
 
-        for (int i = 0; i < linha.positionCount; i++)
+        // Ajusta o tamanho do efeito.
+        efeito.transform.localScale *= escalaVisual;
+
+        // Configura a ordem de renderização.
+        SpriteRenderer[] renderizadores =
+            efeito.GetComponentsInChildren<SpriteRenderer>(true);
+
+        foreach (SpriteRenderer renderizador in renderizadores)
         {
-            float porcentagem =
-                (float)i / (linha.positionCount - 1);
-
-            Vector3 ponto = Vector3.Lerp(
-                inicio,
-                fim,
-                porcentagem
-            );
-
-            if (i > 0 && i < linha.positionCount - 1)
-            {
-                ponto.x += Random.Range(
-                    -dispersaoRaio,
-                    dispersaoRaio
-                );
-
-                ponto.y += Random.Range(
-                    -dispersaoRaio * 0.25f,
-                    dispersaoRaio * 0.25f
-                );
-            }
-
-            linha.SetPosition(i, ponto);
+            renderizador.sortingLayerName = camadaOrdenacao;
+            renderizador.sortingOrder = ordemOrdenacao;
         }
-
-        StartCoroutine(DestruirRaio(objetoRaio));
-    }
-
-    private IEnumerator DestruirRaio(GameObject raio)
-    {
-        yield return new WaitForSeconds(
-            Mathf.Max(0.01f, duracaoVisual)
-        );
-
-        if (raio != null)
-            Destroy(raio);
-    }
-
-    private void OnDestroy()
-    {
-        if (materialInstancia != null)
-            Destroy(materialInstancia);
     }
 }

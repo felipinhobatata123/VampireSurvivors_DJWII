@@ -13,6 +13,8 @@ public class Damageable : MonoBehaviour
 
     [Min(0)]
     public int ExperienceGain = 25;
+    [Min(0)]
+    public float MoneyGain = 10f;
 
     private float vidaAtual;
     private bool morreu;
@@ -67,7 +69,10 @@ public class Damageable : MonoBehaviour
             Orbe orbe = instanciaOrbe.GetComponent<Orbe>();
 
             if (orbe != null)
+            {
                 orbe.ConfigurarXP(ExperienceGain);
+                orbe.ConfigurarDinheiro(MoneyGain);
+            }
             else
                 Debug.LogError("O prefab do orbe não possui o script Orbe.");
         }
